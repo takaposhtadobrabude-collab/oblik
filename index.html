@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Облік грошей</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Облік">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1510);--ink:light-dark(#10231a,#eef5f0);--gray:light-dark(#52645a,#a3b5aa);--line:light-dark(#d5e0d8,#26382d);--field:light-dark(#edf4ef,#18261e);--in:light-dark(#0f7a3d,#5fd48c);--out:light-dark(#c42b2b,#ff8a80);--inb:#137c40;--outb:#c42b2b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:640px;margin:auto;padding-inline:16px}
+h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2}
+button,input{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px}
+button{cursor:pointer;background:var(--field);padding:0 16px;font-weight:600;touch-action:manipulation}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input{width:100%;background:var(--field);padding:0 14px}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:light-dark(#0d4a2b,#0a3b22);color:#fff;padding-block:calc(16px + env(safe-area-inset-top)) 20px}
+#top nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#top h1{font-size:17px}#top nav div{display:flex;align-items:center}
+#top button{background:none;padding:0;width:44px;font-size:22px}#top button:disabled{opacity:.3}
+#mon{min-width:8.5em;text-align:center;font-weight:600}
+#left{font-size:clamp(36px,11vw,52px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+#sums{padding-top:18px}#bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-bottom:10px}#bar.has{background:var(--inb)}#bar i{display:block;height:100%;background:var(--outb)}
+#out{color:var(--out)}#inc{color:var(--in)}
+.two{display:flex;justify-content:space-between;gap:16px}.two div:last-child{text-align:right}.two b{display:block;font-size:20px}
+</style>
+<header id="top"><div class="in">
+<nav><h1>Облік грошей</h1><div><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></div></nav>
+<p>Залишок</p><p id="left">0 ₴</p>
+</div></header>
+<div id="sums" class="in">
+<div id="bar" role="img" aria-label="Частка витрат від доходу"><i style="width:0"></i></div>
+<div class="two"><div>Витрати<b id="out">0 ₴</b></div><div>Дохід<b id="inc">0 ₴</b></div></div>
+</div>
+<style>
+#new{display:block;width:100%;height:60px;font-size:18px;margin-block:20px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{height:56px;font-size:17px}.minus{background:var(--outb);color:#fff}.plus{background:var(--inb);color:#fff}
+label{font-size:14px;color:var(--gray)}label input{color:var(--ink);font-size:16px;margin-top:4px}
+.pick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:var(--field);color:var(--ink);font-weight:600}.pick input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #2f6fed}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cats button{min-height:52px;padding:6px 12px;line-height:1.2}#cats button:last-child:nth-child(odd){grid-column:1/-1}#cdlg>button{width:100%}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:0 12px;margin-top:4px}
+.err{color:light-dark(#b3261e,#ff9d94)}
+#note{padding:10px 14px;background:var(--field);border-radius:12px;font-size:14px;margin-bottom:12px}
+</style>
+<main class="in">
+<button id="new" class="go plus" aria-haspopup="dialog">Додати запис</button>
+<p id="note" role="status" hidden></p>
+<style>
+section{padding-block:20px;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.t{margin-top:12px}.t div{display:flex;justify-content:space-between;gap:12px}.t div span:first-child{overflow-wrap:anywhere}.t i{display:block;height:8px;border-radius:4px;background:var(--outb);margin-top:4px}
+.d{display:flex;justify-content:space-between;color:var(--gray);font-size:14px;margin-top:18px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border-radius:0;padding:0;min-height:48px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.r span{overflow-wrap:anywhere}.r small{display:block;color:var(--gray);font-size:14px}.r b{flex:none;color:var(--out)}.r.p b{color:var(--in)}
+#empty{color:var(--gray);padding-top:12px}
+#toast{position:fixed;inset:auto 16px max(16px,env(safe-area-inset-bottom)) 16px;max-width:608px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;justify-content:space-between;align-items:center}
+#toast button{background:var(--bg);color:var(--ink)}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}#ekind{display:grid;grid-template-columns:1fr 1fr;gap:10px}#eout[aria-pressed=true]{background:var(--outb);color:#fff}#ein[aria-pressed=true]{background:var(--inb);color:#fff}
+</style>
+<section id="topsec" hidden><h2>На що пішло найбільше</h2><div id="tops"></div></section>
+<section><div class="head"><h2>Записи</h2><button id="copy" hidden>Скопіювати таблицю</button></div><p id="empty">Завантажую записи…</p><div id="list"></div></section>
+<section><h2>Копія записів</h2><p id="cinfo" class="ci">Записи зберігаються лише на цьому телефоні. Час від часу зберігай копію у «Файли».</p><div class="row"><button id="save">Зберегти копію</button><button id="load">Відновити з копії</button></div><input id="file" type="file" accept=".json,application/json" hidden></section>
+</main><style>.ci{color:var(--gray);margin:8px 0 12px}main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}</style>
+<div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form autocomplete="off">
+<h2 id="dt">Змінити запис</h2>
+<div id="ekind"><button type="button" id="eout">− Розхід</button><button type="button" id="ein">+ Дохід</button></div>
+<label>Сума, ₴<input id="eamount" inputmode="decimal" maxlength="16"></label><p id="eerr" class="err" role="alert" hidden></p>
+<label>Категорія<select id="ecat"></select></label>
+<label>Назва<input id="etitle" maxlength="60"></label><label>Дата<input id="eday" type="date"></label>
+<button type="submit" class="go plus">Зберегти</button>
+<div class="row"><button type="button" id="edel" class="err">Видалити</button><button type="button" id="ecancel">Скасувати</button></div>
+</form></dialog>
+<style>
+#wdlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#wdlg form{gap:8px}
+.wh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.wh button{padding:0;background:none;font-size:24px;min-height:40px}.wh h2{font-size:18px}
+#calc{font-size:24px;font-weight:700;height:50px}#res{font-size:18px;font-weight:700;line-height:24px;padding-left:14px;overflow-wrap:anywhere}
+#ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#ops button{font-size:22px;padding:0}
+.nd{display:grid;grid-template-columns:1fr auto;gap:8px}.nd .pick{font-size:15px}
+#wdlg .go{height:52px}#kinds .go{display:grid;align-content:center;padding:0 6px;font-size:15px;line-height:1.2}#kinds b{font-size:17px}
+</style>
+<dialog id="wdlg" aria-labelledby="wt"><form autocomplete="off">
+<div class="wh"><button type="button" id="wback" aria-label="Назад до категорій">‹</button><h2 id="wt"></h2><button type="button" id="wcancel" aria-label="Закрити">×</button></div>
+<input id="calc" inputmode="decimal" maxlength="80" enterkeyhint="done" placeholder="Сума" aria-label="Сума або приклад">
+<div id="ops"><button type="button" aria-label="Плюс">+</button><button type="button" aria-label="Мінус">−</button><button type="button" aria-label="Помножити">×</button><button type="button" aria-label="Поділити">÷</button></div>
+<p id="res" aria-live="polite">= 0 ₴</p><p id="werr" class="err" role="alert" hidden></p>
+<div class="nd"><input id="title" maxlength="60" enterkeyhint="done" placeholder="Назва" aria-label="Назва"><span class="pick"><span id="whend">Інша дата</span><input id="day" type="date" aria-label="Інша дата"></span></div>
+<div class="row" id="ends"><button type="button" class="go minus" id="spend">− Розхід</button><button type="button" class="go plus" id="earn">+ Дохід</button></div>
+<div class="row" id="kinds" hidden><button type="button" class="go plus" id="wfull">Чистий прибуток<b></b></button><button type="button" class="go plus" id="whalf">Прибуток з роботи<b></b></button></div>
+</form></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><h2 id="ct">Категорія</h2><div id="cats"></div><button type="button" id="ccancel">Скасувати</button></dialog>
+<script>
+// Records live in this browser only: {"m/2026-12/r/<id>": {c, n, k, d, t}}
+const store=(()=>{const KEY='oblik-data',subs=new Set();
+  const all=()=>JSON.parse(localStorage.getItem(KEY)||'{}');
+  const write=o=>{localStorage.setItem(KEY,JSON.stringify(o));for(const f of subs)f()};
+  addEventListener('storage',e=>{if(e.key===KEY)for(const f of subs)f()});
+  return{all,write,db:{doc:p=>({set:async d=>{const o=all();o[p]=d;write(o)},delete:async()=>{const o=all();delete o[p];write(o)}}),
+    collection:c=>({onSnapshot:(next,fail)=>{const f=()=>{try{const o=all();next({docs:Object.keys(o).filter(p=>p.startsWith(c+'/')).map(p=>({id:p.slice(c.length+1),data:()=>o[p]})),metadata:{fromCache:false}})}catch(e){fail(e)}};subs.add(f);f();return()=>subs.delete(f)}})}}})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
+const CATS=['Продукти','Снеки та солодощі','Підписки','Транспорт','Одяг','Ліки','Куріння','Кава','Кафе та ресторани','Обід на роботі','Заробіток','Інше'];
+const label=r=>r.k==='Заробіток'&&r.c<0?'Збиток на роботі':r.k;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const num=c=>{const a=Math.abs(c),r=a%100;return String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+(r?','+pad(r):'')};
+const money=c=>(c<0?'−':'')+num(c)+'\u00a0₴';
+// "1 234,56" -> 123456, or 0 when it is not a sum
+const cents=s=>{const m=/^(\d{1,9})(?:[.,](\d{0,2}))?$/.exec(s.replace(/[\s\u00a0₴]/g,''));return m?+m[1]*100+ +(m[2]||'').padEnd(2,'0'):0};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const sayMonth=m=>{const s=new Date(m+'-01T00:00').toLocaleDateString('uk-UA',{month:'long'});return s+' '+m.slice(0,4)};
+const sayDay=d=>d===today()?'Сьогодні':new Date(d+'T00:00').toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
+let month=today().slice(0,7),db=null,off=null,saved=new Map(),loaded=false,busy=false,timer=0,editing=null,ekind=-1,gone=null,toastT=0;
+let queue=[];try{queue=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(queue));return true}catch{return false}};
+const note=s=>{$('note').hidden=!s;$('note').textContent=s||''};
+const valid=r=>r&&Number.isSafeInteger(r.c)&&r.c&&/^\d{4}-\d\d-\d\d$/.test(r.d);
+// Earlier versions saved the worked sum as the name: it is not shown
+const AUTO=/^(З роботи: .*|[\d.,]+([+−×÷:][\d.,]+)+)$/;
+// What is stored, with the changes that still wait to be sent
+const rows=()=>{const m=new Map(saved);for(const q of queue)if(q.m===month)q.r?m.set(q.id,q.r):m.delete(q.id);
+  return[...m].map(([id,r])=>({id,...r,n:AUTO.test(r?.n)?'':r?.n})).filter(valid).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0))};
+
+function draw(){
+  const all=rows();let i=0,o=0;for(const r of all)r.c>0?i+=r.c:o-=r.c;
+  $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
+  $('left').textContent=money(i-o);$('inc').textContent=money(i);$('out').textContent=money(o);
+  $('bar').className=i||o?'has':'';$('bar').firstElementChild.style.width=(o?i?Math.min(100,o/i*100):100:0)+'%';
+  const g=new Map();for(const r of all)if(r.c<0){const n=label(r)||'Інше',k=n.toLowerCase(),x=g.get(k)||{n,s:0};x.s-=r.c;g.set(k,x)}
+  const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
+  $('tops').replaceChildren(...tops.map(x=>{const t=el('div','t'),l=el('div'),b=el('i');l.append(el('span','',x.n),el('b','',money(x.s)));b.style.width=Math.max(2,x.s/tops[0].s*100)+'%';t.append(l,b);return t}));
+  $('empty').hidden=!!all.length;$('empty').textContent=loaded?'Тут з’являться записи за цей місяць.':'Завантажую записи…';$('copy').hidden=!all.length;
+  const out=[];let day='';
+  for(const r of all){if(r.d!==day){day=r.d;const s=all.reduce((n,x)=>x.d===day?n+x.c:n,0),h=el('div','d');h.append(el('span','',sayDay(day)),el('span','',(s>0?'+':'')+money(s)));out.push(h)}
+    const b=el('button',r.c>0?'r p':'r');b.dataset.id=r.id;const w=el('span','',label(r)||r.n||(r.c>0?'Дохід':'Розхід'));if(r.k&&r.n)w.append(el('small','',r.n));b.append(w,el('b','',(r.c>0?'+':'')+money(r.c)));b.onclick=()=>edit(r);out.push(b)}
+  $('list').replaceChildren(...out);
+}
+function put(id,r,m){queue.push({id,m,r});if(!keep()&&!db)note('Немає доступу до сховища. Не закривай сторінку, поки запис не збережеться.');draw();flush()}
+async function flush(){
+  if(!db||busy)return;busy=true;clearTimeout(timer);
+  while(queue.length){const q=queue[0];
+    try{const ref=db.doc('m/'+q.m+'/r/'+q.id);q.r?await ref.set(q.r):await ref.delete();
+      if(q.m===month)q.r?saved.set(q.id,q.r):saved.delete(q.id);queue.shift();keep();if(!queue.length)note('')}
+    catch(e){note(e?.code==='quota_exceeded'?'Сховище заповнене. Видали старі записи.':'Запис не збережено: на телефоні бракує місця.');timer=setTimeout(flush,8000);break}}
+  busy=false}
+function open(m){month=m;saved=new Map();loaded=false;off?.();off=null;draw();if(!db)return;
+  const slow=setTimeout(()=>note('Записи ще завантажуються. Перевір інтернет.'),10000);
+  off=db.collection('m/'+m+'/r').onSnapshot(s=>{if(m!==month)return;saved=new Map(s.docs.map(d=>[d.id,d.data()]));
+    if(!s.metadata.fromCache){clearTimeout(slow);loaded=true;if(!queue.length)note('')}draw()},
+    ()=>{clearTimeout(slow);if(m===month)note('Не вдалося прочитати записи. Відкрий сторінку ще раз.')})}
+const step=n=>{const d=new Date(month+'-01T00:00');d.setMonth(d.getMonth()+n);open(d.getFullYear()+'-'+pad(d.getMonth()+1))};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+
+const fill=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:true}))};
+let cat='';
+$('cats').append(...CATS.map(c=>{const b=el('button','',c);b.type='button';b.onclick=()=>{$('cdlg').close();sumFor(c)};return b}));
+$('new').onclick=()=>{for(const i of['calc','title','day'])fill(i,'');$('cdlg').showModal()};
+$('ccancel').onclick=()=>$('cdlg').close();
+$('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
+const kinds=on=>{$('kinds').hidden=!on;$('ends').hidden=on};
+const sumFor=c=>{cat=c;$('wt').textContent=c;$('title').placeholder=c==='Інше'?'Що саме?':'Назва';kinds(false);$('calc').oninput();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
+$('day').onclick=()=>{try{$('day').showPicker()}catch{}};
+$('day').oninput=$('day').onchange=()=>{const v=$('day').value;$('whend').textContent=v&&v!==today()?new Date(v+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'}):'Інша дата'};
+$('ecat').append(...['',...CATS].map(c=>{const o=el('option','',c||'Не вибрано');o.value=c;return o}));
+// "2000-500*2" -> cents, by the usual order of operations; NaN when it is not a sum. A sign at the end is not counted yet.
+const calc=s=>{s=s.replace(/[\s\u00a0₴]/g,'').replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/[×хx]/gi,'*').replace(/[÷:]/g,'/').replace(/[-+*/]$/,'');
+  if(!/^\d+(\.\d*)?([-+*/]\d+(\.\d*)?)*$/.test(s))return NaN;
+  const t=s.match(/[-+*/]|[\d.]+/g);let sum=0,cur=+t[0];
+  for(let i=1;i<t.length;i+=2){const n=+t[i+1];if(t[i]==='*')cur*=n;else if(t[i]==='/')cur/=n;else{sum+=cur;cur=t[i]==='-'?-n:n}}
+  const c=Math.round(+((sum+cur)*100).toFixed(4));return Number.isFinite(c)&&Math.abs(c)<1e11?c:NaN};
+$('calc').oninput=()=>{const c=calc($('calc').value);$('werr').hidden=true;$('res').hidden=false;kinds(false);$('res').textContent='= '+(Number.isNaN(c)?($('calc').value.trim()?'…':'0 ₴'):money(c))};
+for(const b of $('ops').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const e=$('calc'),a=e.selectionStart??e.value.length;e.setRangeText(b.textContent,a,e.selectionEnd??a,'end');e.focus();e.dispatchEvent(new Event('input',{bubbles:true}))}}
+$('wcancel').onclick=()=>$('wdlg').close();
+$('wback').onclick=()=>{if(!$('kinds').hidden)return kinds(false);$('wdlg').close();$('cdlg').showModal()};
+$('wdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('calc').blur()};
+$('calc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('calc').blur()}};
+$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('calc').value?$('title').blur():$('calc').focus()}};
+// The typed sum in cents, or 0 with the reason shown. A minus result is a loss, so only Розхід takes it.
+const typed=sign=>{const c=calc($('calc').value),bad=!c?'Введи суму або приклад, наприклад 2000−500':sign>0&&c<0?'Вийшов мінус. Це розхід, а не дохід':'';
+  $('werr').textContent=bad;$('werr').hidden=!bad;$('res').hidden=!!bad;if(bad)$('calc').focus();return bad?0:Math.abs(c)};
+function record(sign,half){const all=typed(sign);if(!all)return;const c=half?Math.round(all/2):all;if(!c)return;
+  const n=$('title').value.trim();
+  const d=$('day').value||today(),t=Date.now(),r={c:sign*c,n,k:cat,d,t},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
+  $('wdlg').close();for(const i of['calc','title','day'])fill(i,'');
+  if(m!==month)open(m);put(id,r,m);toast((sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase(),()=>put(id,null,m),'Скасувати')}
+$('spend').onclick=()=>record(-1);
+$('earn').onclick=()=>{if(cat!=='Заробіток')return record(1);const c=typed(1);if(!c)return;$('wfull').lastElementChild.textContent=money(c);$('whalf').lastElementChild.textContent=money(Math.round(c/2));kinds(true)};
+$('wfull').onclick=()=>record(1);$('whalf').onclick=()=>record(1,true);
+
+function toast(s,back,word){clearTimeout(toastT);gone=back;$('toast').firstChild.textContent=s;$('undo').textContent=word;$('undo').hidden=!back;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+$('undo').onclick=()=>{$('toast').hidden=true;gone?.();gone=null};
+
+const kind=k=>{ekind=k;$('eout').setAttribute('aria-pressed',k<0);$('ein').setAttribute('aria-pressed',k>0)};
+$('eout').onclick=()=>kind(-1);$('ein').onclick=()=>kind(1);
+function edit(r){editing={...r,m:month};kind(Math.sign(r.c));$('eerr').hidden=true;$('eamount').value=num(r.c);$('etitle').value=r.n||'';$('ecat').value=r.k||'';$('eday').value=r.d;$('dlg').showModal()}
+$('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const c=cents($('eamount').value);if(!c){$('eerr').textContent='Введи суму, наприклад 237,50';$('eerr').hidden=false;return}
+  const{id,m,t}=editing,d=$('eday').value||editing.d,to=d.slice(0,7);$('dlg').close();
+  put(id,{c:ekind*c,n:$('etitle').value.trim(),k:$('ecat').value,d,t:t||Date.now()},to);if(to!==m)put(id,null,m)};
+$('ecancel').onclick=()=>$('dlg').close();
+$('edel').onclick=()=>{const{id,m,...r}=editing;$('dlg').close();put(id,null,m);toast('Запис видалено',()=>put(id,r,m),'Повернути')};
+$('copy').onclick=async()=>{const s=['Дата\tКатегорія\tНазва\tСума',...rows().reverse().map(r=>[r.d,r.k||'',(r.n||'').replace(/\s+/g,' ').replace(/^[=+\-@]/,"'$&"),(r.c<0?'-':'')+num(r.c).replace(/\u00a0/g,'')].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(s);toast('Таблицю скопійовано')}catch{toast('Не вдалося скопіювати')}};
+
+draw();addEventListener('online',flush);
+(async()=>{const slow=setTimeout(()=>note('Записи ще завантажуються. Перевір інтернет.'),10000);let d=null;try{localStorage.setItem('oblik-test','1');localStorage.removeItem('oblik-test');store.all();d=store.db}catch{}clearTimeout(slow);
+  if(!d){loaded=true;draw();note('Браузер не дає зберігати записи. Вимкни приватний режим.');return}
+  db=d;note('');open(month);flush()})();
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),say=t=>$('cinfo').textContent=t;
+$('save').onclick=async()=>{const o=store.all(),n=Object.keys(o).length,d=new Date(),name='oblik-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  if(!n)return say('Поки немає чого зберігати.');
+  const f=new File([JSON.stringify({app:'oblik',records:o})],name,{type:'application/json'});
+  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});say('Копію передано. Записів у ній: '+n+'.');return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('Копію збережено. Записів у ній: '+n+'.')};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const r=JSON.parse(await f.text()).records,o=store.all();if(!r||typeof r!=='object')throw 0;let add=0,had=0,bad=0;
+    for(const[p,x]of Object.entries(r)){const m=/^m\/(\d{4}-\d\d)\/r\/[\w-]{1,60}$/.exec(p);
+      if(!m||!x||!Number.isSafeInteger(x.c)||!x.c||!/^\d{4}-\d\d-\d\d$/.test(x.d)||x.d.slice(0,7)!==m[1]){bad++;continue}
+      if(o[p]){had++;continue}
+      o[p]={c:x.c,n:String(x.n??'').slice(0,60),k:String(x.k??'').slice(0,60),d:x.d,t:+x.t||0};add++}
+    store.write(o);say('Додано записів: '+add+'.'+(had?' Уже були: '+had+'.':'')+(bad?' Пропущено пошкоджених: '+bad+'.':''))}
+  catch{say('Це не схоже на копію обліку. Вибери файл .json, який зберіг звідси.')}};
+navigator.storage?.persist?.().catch(()=>{});
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
