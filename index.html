@@ -112,8 +112,8 @@ const store=(()=>{const KEY='oblik-data',subs=new Set();
 <script>
 {
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
-const CATS=['Продукти','Снеки та солодощі','Оренда','Комуналка','Підписки','Транспорт','Одяг','Ліки','Куріння','Кава','Кафе та ресторани','Обід на роботі','Заробіток','Інше'];
-const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кава':'☕','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Збиток на роботі':'📉'};
+const CATS=['Продукти','Снеки та солодощі','Оренда','Комуналка','Підписки','Транспорт','Одяг','Ліки','Куріння','Кафе та ресторани','Обід на роботі','Заробіток','Інше'];
+const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Збиток на роботі':'📉'};
 const pic=n=>ICON[n]?ICON[n]+'\u00a0'+n:n;   // shown only: records keep the plain name
 const label=r=>r.k==='Заробіток'&&r.c<0?'Збиток на роботі':r.k;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -129,11 +129,13 @@ let queue=[];try{queue=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(queue));return true}catch{return false}};
 const note=s=>{$('note').hidden=!s;$('note').textContent=s||''};
 const valid=r=>r&&Number.isSafeInteger(r.c)&&r.c&&/^\d{4}-\d\d-\d\d$/.test(r.d);
+// Categories that were joined into another one
+const MERGED={'Кава':'Кафе та ресторани'};
 // Earlier versions saved the worked sum as the name: it is not shown
 const AUTO=/^(З роботи: .*|[\d.,]+([+−×÷:][\d.,]+)+)$/;
 // What is stored, with the changes that still wait to be sent
 const rows=()=>{const m=new Map(saved);for(const q of queue)if(q.m===month)q.r?m.set(q.id,q.r):m.delete(q.id);
-  return[...m].map(([id,r])=>({id,...r,n:AUTO.test(r?.n)?'':r?.n})).filter(valid).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0))};
+  return[...m].map(([id,r])=>({id,...r,n:AUTO.test(r?.n)?'':r?.n,k:MERGED[r?.k]||r?.k})).filter(valid).sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0))};
 
 function draw(){
   const all=rows();let i=0,o=0;for(const r of all)r.c>0?i+=r.c:o-=r.c;
