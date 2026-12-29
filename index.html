@@ -47,7 +47,7 @@ input{width:100%;background:var(--field);padding:0 14px}
 .go{height:56px;font-size:17px}.minus{background:var(--outb);color:#fff}.plus{background:var(--inb);color:#fff}
 label{font-size:14px;color:var(--gray)}label input{color:var(--ink);font-size:16px;margin-top:4px}
 .pick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:var(--field);color:var(--ink);font-weight:600}.pick input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #2f6fed}
-#cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cats button{display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:6px 12px;line-height:1.2}#cats button span:first-child{font-size:22px;flex:none}#cats button:last-child:nth-child(odd){grid-column:1/-1}#cdlg>button{width:100%}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cats button{display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:6px 12px;line-height:1.2}#cats button span:first-child{font-size:22px;flex:none}#cats button:last-child:nth-child(odd){grid-column:1/-1}#cats #ccancel{justify-content:center;background:none;border:2px solid var(--line)}#cats{margin-bottom:0}
 select{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:0 12px;margin-top:4px}
 .err{color:light-dark(#b3261e,#ff9d94)}
 #note{padding:10px 14px;background:var(--field);border-radius:12px;font-size:14px;margin-bottom:12px}
@@ -112,8 +112,8 @@ const store=(()=>{const KEY='oblik-data',subs=new Set();
 <script>
 {
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
-const CATS=['Заробіток','Продукти','Снеки та солодощі','Обід на роботі','Кафе та ресторани','Куріння','Оренда','Комуналка','Транспорт','Підписки','Побут','Одяг','Ліки','Інше'];
-const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Побут':'🧻','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Збиток на роботі':'📉'};
+const CATS=['Заробіток','Продукти','Снеки та солодощі','Обід на роботі','Кафе та ресторани','Куріння','Оренда','Комуналка','Транспорт','Підписки','Побут','Одяг','Ліки','Інше','Стипендія'];
+const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Побут':'🧻','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Стипендія':'🎓','Збиток на роботі':'📉'};
 const pic=n=>ICON[n]?ICON[n]+'\u00a0'+n:n;   // shown only: records keep the plain name
 const label=r=>r.k==='Заробіток'&&r.c<0?'Збиток на роботі':r.k;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -171,6 +171,7 @@ const fill=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:tr
 let cat='';
 $('cats').append(...CATS.map(c=>{const b=el('button'),e=el('span','',ICON[c]);e.setAttribute('aria-hidden','true');b.append(e,el('span','',c));b.type='button';b.onclick=()=>{$('cdlg').close();sumFor(c)};return b}));
 $('new').onclick=()=>{$('rate').value='';for(const i of['calc','title','day'])fill(i,'');$('cdlg').showModal()};
+$('cats').append($('ccancel'));   // the last cell of the grid
 $('ccancel').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
 // Rent is paid in dollars: the sum is typed in $ and saved in ₴ at the typed rate
