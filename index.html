@@ -112,8 +112,8 @@ const store=(()=>{const KEY='oblik-data',subs=new Set();
 <script>
 {
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
-const CATS=['Продукти','Снеки та солодощі','Для дому','Оренда','Комуналка','Підписки','Транспорт','Одяг','Ліки','Куріння','Кафе та ресторани','Обід на роботі','Заробіток','Інше'];
-const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Для дому':'🧴','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Збиток на роботі':'📉'};
+const CATS=['Продукти','Снеки та солодощі','Побут','Оренда','Комуналка','Підписки','Транспорт','Одяг','Ліки','Куріння','Кафе та ресторани','Обід на роботі','Заробіток','Інше'];
+const ICON={'Продукти':'🛒','Снеки та солодощі':'🍫','Побут':'🧴','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Збиток на роботі':'📉'};
 const pic=n=>ICON[n]?ICON[n]+'\u00a0'+n:n;   // shown only: records keep the plain name
 const label=r=>r.k==='Заробіток'&&r.c<0?'Збиток на роботі':r.k;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -130,7 +130,7 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(queue));return true}
 const note=s=>{$('note').hidden=!s;$('note').textContent=s||''};
 const valid=r=>r&&Number.isSafeInteger(r.c)&&r.c&&/^\d{4}-\d\d-\d\d$/.test(r.d);
 // Categories that were joined into another one or renamed
-const MERGED={'Кава':'Кафе та ресторани','Побут':'Для дому'};
+const MERGED={'Кава':'Кафе та ресторани','Для дому':'Побут'};
 // Earlier versions saved the worked sum as the name: it is not shown
 const AUTO=/^(З роботи: .*|[\d.,]+([+−×÷:][\d.,]+)+)$/;
 // What is stored, with the changes that still wait to be sent
