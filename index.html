@@ -85,14 +85,14 @@ dialog form{display:grid;gap:12px}#ekind{display:grid;grid-template-columns:1fr 
 <style>
 #wdlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#wdlg form{gap:8px}
 .wh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.wh button{padding:0;background:none;font-size:24px;min-height:40px}.wh h2{font-size:18px}
-#calc{font-size:24px;font-weight:700;height:50px}#res{font-size:18px;font-weight:700;line-height:24px;padding-left:14px;overflow-wrap:anywhere}
+.cr{display:flex;gap:8px}#calc{flex:1}#rate{flex:none;width:104px;height:50px;font-size:20px;font-weight:700}#calc{font-size:24px;font-weight:700;height:50px}#res{font-size:18px;font-weight:700;line-height:24px;padding-left:14px;overflow-wrap:anywhere}
 #ops{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#ops button{font-size:22px;padding:0}
 .nd{display:grid;grid-template-columns:1fr auto;gap:8px}.nd .pick{font-size:15px}
 #wdlg .go{height:52px}#kinds .go{display:grid;align-content:center;padding:0 6px;font-size:15px;line-height:1.2}#kinds b{font-size:17px}
 </style>
 <dialog id="wdlg" aria-labelledby="wt"><form autocomplete="off">
 <div class="wh"><button type="button" id="wback" aria-label="Назад до категорій">‹</button><h2 id="wt"></h2><button type="button" id="wcancel" aria-label="Закрити">×</button></div>
-<input id="calc" inputmode="decimal" maxlength="80" enterkeyhint="done" placeholder="Сума" aria-label="Сума або приклад">
+<div class="cr"><input id="calc" inputmode="decimal" maxlength="80" enterkeyhint="done" placeholder="Сума" aria-label="Сума або приклад"><input id="rate" inputmode="decimal" maxlength="8" enterkeyhint="done" placeholder="Курс" aria-label="Курс долара в гривнях" hidden></div>
 <div id="ops"><button type="button" aria-label="Плюс">+</button><button type="button" aria-label="Мінус">−</button><button type="button" aria-label="Помножити">×</button><button type="button" aria-label="Поділити">÷</button></div>
 <p id="res" aria-live="polite">= 0 ₴</p><p id="werr" class="err" role="alert" hidden></p>
 <div class="nd"><input id="title" maxlength="60" enterkeyhint="done" placeholder="Назва" aria-label="Назва"><span class="pick"><span id="whend">Інша дата</span><input id="day" type="date" aria-label="Інша дата"></span></div>
@@ -170,11 +170,17 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 const fill=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:true}))};
 let cat='';
 $('cats').append(...CATS.map(c=>{const b=el('button'),e=el('span','',ICON[c]);e.setAttribute('aria-hidden','true');b.append(e,el('span','',c));b.type='button';b.onclick=()=>{$('cdlg').close();sumFor(c)};return b}));
-$('new').onclick=()=>{for(const i of['calc','title','day'])fill(i,'');$('cdlg').showModal()};
+$('new').onclick=()=>{$('rate').value='';for(const i of['calc','title','day'])fill(i,'');$('cdlg').showModal()};
 $('ccancel').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
+// Rent is paid in dollars: the sum is typed in $ and saved in ₴ at the typed rate
+const usd=()=>cat==='Оренда';
+const rate=()=>{const s=$('rate').value.replace(/\s/g,'').replace(',','.');return/^\d{1,4}(\.\d{0,4})?$/.test(s)&&+s>0?+s:0};
+$('rate').oninput=()=>$('calc').oninput();
+$('rate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rate').blur()}};
 const kinds=on=>{$('kinds').hidden=!on;$('ends').hidden=on};
-const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';kinds(false);$('calc').oninput();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
+const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';$('rate').hidden=!usd();if(usd()&&!$('rate').value)try{$('rate').value=localStorage.getItem('oblik-rate')||''}catch{}
+  $('calc').placeholder=usd()?'Сума, $':'Сума';kinds(false);$('calc').oninput();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
 $('day').onclick=()=>{try{$('day').showPicker()}catch{}};
 $('day').oninput=$('day').onchange=()=>{const v=$('day').value;$('whend').textContent=v&&v!==today()?new Date(v+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'}):'Інша дата'};
 $('ecat').append(...['',...CATS].map(c=>{const o=el('option','',c?pic(c):'Не вибрано');o.value=c;return o}));
@@ -184,19 +190,21 @@ const calc=s=>{s=s.replace(/[\s\u00a0₴]/g,'').replace(/,/g,'.').replace(/[−�
   const t=s.match(/[-+*/]|[\d.]+/g);let sum=0,cur=+t[0];
   for(let i=1;i<t.length;i+=2){const n=+t[i+1];if(t[i]==='*')cur*=n;else if(t[i]==='/')cur/=n;else{sum+=cur;cur=t[i]==='-'?-n:n}}
   const c=Math.round(+((sum+cur)*100).toFixed(4));return Number.isFinite(c)&&Math.abs(c)<1e11?c:NaN};
-$('calc').oninput=()=>{const c=calc($('calc').value);$('werr').hidden=true;$('res').hidden=false;kinds(false);$('res').textContent='= '+(Number.isNaN(c)?($('calc').value.trim()?'…':'0 ₴'):money(c))};
+$('calc').oninput=()=>{const c=calc($('calc').value);$('werr').hidden=true;$('res').hidden=false;kinds(false);$('res').textContent=Number.isNaN(c)?($('calc').value.trim()?'= …':'= 0 ₴'):!usd()?'= '+money(c):num(c)+'\u00a0$ = '+(rate()?money(Math.round(c*rate())):'впиши курс')};
 for(const b of $('ops').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const e=$('calc'),a=e.selectionStart??e.value.length;e.setRangeText(b.textContent,a,e.selectionEnd??a,'end');e.focus();e.dispatchEvent(new Event('input',{bubbles:true}))}}
 $('wcancel').onclick=()=>$('wdlg').close();
 $('wback').onclick=()=>{if(!$('kinds').hidden)return kinds(false);$('wdlg').close();$('cdlg').showModal()};
 $('wdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('calc').blur()};
-$('calc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('calc').blur()}};
+$('calc').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();usd()&&!rate()?$('rate').focus():$('calc').blur()}};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('calc').value?$('title').blur():$('calc').focus()}};
 // The typed sum in cents, or 0 with the reason shown. A minus result is a loss, so only Розхід takes it.
 const typed=sign=>{const c=calc($('calc').value),bad=!c?'Введи суму або приклад, наприклад 2000−500':sign>0&&c<0?'Вийшов мінус. Це розхід, а не дохід':'';
-  $('werr').textContent=bad;$('werr').hidden=!bad;$('res').hidden=!!bad;if(bad)$('calc').focus();return bad?0:Math.abs(c)};
+  if(!bad&&usd()&&!rate()){$('werr').textContent='Впиши курс, наприклад 42,50';$('werr').hidden=false;$('res').hidden=true;$('rate').focus();return 0}
+  $('werr').textContent=bad;$('werr').hidden=!bad;$('res').hidden=!!bad;if(bad)$('calc').focus();return bad?0:usd()?Math.round(Math.abs(c)*rate()):Math.abs(c)};
 function record(sign,half){const all=typed(sign);if(!all)return;const c=half?Math.round(all/2):all;if(!c)return;
   const n=$('title').value.trim();
-  const d=$('day').value||today(),t=Date.now(),r={c:sign*c,n,k:cat,d,t},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
+  const d=$('day').value||today(),t=Date.now(),r={c:sign*c,n,k:cat,d,t,...(usd()?{u:Math.abs(calc($('calc').value)),x:rate()}:{})},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
+  if(usd())try{localStorage.setItem('oblik-rate',$('rate').value.trim())}catch{}
   $('wdlg').close();for(const i of['calc','title','day'])fill(i,'');
   if(m!==month)open(m);put(id,r,m);toast((sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase(),()=>put(id,null,m),'Скасувати')}
 $('spend').onclick=()=>record(-1);
@@ -238,7 +246,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
     for(const[p,x]of Object.entries(r)){const m=/^m\/(\d{4}-\d\d)\/r\/[\w-]{1,60}$/.exec(p);
       if(!m||!x||!Number.isSafeInteger(x.c)||!x.c||!/^\d{4}-\d\d-\d\d$/.test(x.d)||x.d.slice(0,7)!==m[1]){bad++;continue}
       if(o[p]){had++;continue}
-      o[p]={c:x.c,n:String(x.n??'').slice(0,60),k:String(x.k??'').slice(0,60),d:x.d,t:+x.t||0};add++}
+      o[p]={c:x.c,n:String(x.n??'').slice(0,60),k:String(x.k??'').slice(0,60),d:x.d,t:+x.t||0,...(Number.isSafeInteger(x.u)&&x.x>0?{u:x.u,x:+x.x}:{})};add++}
     store.write(o);say('Додано записів: '+add+'.'+(had?' Уже були: '+had+'.':'')+(bad?' Пропущено пошкоджених: '+bad+'.':''))}
   catch{say('Це не схоже на копію обліку. Вибери файл .json, який зберіг звідси.')}};
 navigator.storage?.persist?.().catch(()=>{});
