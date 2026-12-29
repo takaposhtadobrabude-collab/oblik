@@ -179,7 +179,7 @@ const rate=()=>{const s=$('rate').value.replace(/\s/g,'').replace(',','.');retur
 $('rate').oninput=()=>$('calc').oninput();
 $('rate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rate').blur()}};
 const kinds=on=>{$('kinds').hidden=!on;$('ends').hidden=on};
-const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';$('rate').hidden=!usd();if(usd()&&!$('rate').value)try{$('rate').value=localStorage.getItem('oblik-rate')||''}catch{}
+const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';$('rate').hidden=!usd();
   $('calc').placeholder=usd()?'Сума, $':'Сума';kinds(false);$('calc').oninput();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
 $('day').onclick=()=>{try{$('day').showPicker()}catch{}};
 $('day').oninput=$('day').onchange=()=>{const v=$('day').value;$('whend').textContent=v&&v!==today()?new Date(v+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'}):'Інша дата'};
@@ -204,8 +204,7 @@ const typed=sign=>{const c=calc($('calc').value),bad=!c?'Введи суму а�
 function record(sign,half){const all=typed(sign);if(!all)return;const c=half?Math.round(all/2):all;if(!c)return;
   const n=$('title').value.trim();
   const d=$('day').value||today(),t=Date.now(),r={c:sign*c,n,k:cat,d,t,...(usd()?{u:Math.abs(calc($('calc').value)),x:rate()}:{})},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
-  if(usd())try{localStorage.setItem('oblik-rate',$('rate').value.trim())}catch{}
-  $('wdlg').close();for(const i of['calc','title','day'])fill(i,'');
+    $('wdlg').close();for(const i of['calc','title','day'])fill(i,'');
   if(m!==month)open(m);put(id,r,m);toast((sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase(),()=>put(id,null,m),'Скасувати')}
 $('spend').onclick=()=>record(-1);
 $('earn').onclick=()=>{if(cat!=='Заробіток')return record(1);const c=typed(1);if(!c)return;$('wfull').lastElementChild.textContent=money(c);$('whalf').lastElementChild.textContent=money(Math.round(c/2));kinds(true)};
@@ -249,6 +248,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
       o[p]={c:x.c,n:String(x.n??'').slice(0,60),k:String(x.k??'').slice(0,60),d:x.d,t:+x.t||0,...(Number.isSafeInteger(x.u)&&x.x>0?{u:x.u,x:+x.x}:{})};add++}
     store.write(o);say('Додано записів: '+add+'.'+(had?' Уже були: '+had+'.':'')+(bad?' Пропущено пошкоджених: '+bad+'.':''))}
   catch{say('Це не схоже на копію обліку. Вибери файл .json, який зберіг звідси.')}};
+try{localStorage.removeItem('oblik-rate')}catch{}
 navigator.storage?.persist?.().catch(()=>{});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
