@@ -150,7 +150,7 @@ const store=(()=>{const KEY='oblik-data',subs=new Set();
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
 const SAVE='Накопичення',CURS=['$','€','₴'],FLAG={'$':'🇺🇸','€':'🇪🇺','₴':'🇺🇦'};
 const CATS=[SAVE,'Заробіток','Продукти','Снеки та солодощі','Обід на роботі','Кафе та ресторани','Куріння','Оренда','Комуналка','Транспорт','Підписки','Побут','Одяг','Ліки','Інше','Стипендія'];
-const MOVE='Поповнення картки',FIX='Уточнення',TAKE='Забрав із роботи',TAX='Податок';
+const MOVE='Поповнення картки',FIX='Уточнення',TAKE='Забрав із роботи',TAX='Податок',LUNCH='Обід на роботі';
 const ICON={'Поповнення картки':'💳','Уточнення':'✏️','Забрав із роботи':'💼','Податок':'🧾','Накопичення':'🏦','Продукти':'🛒','Снеки та солодощі':'🍫','Побут':'🧻','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Стипендія':'🎓','Збиток на роботі':'📉'};
 const pic=n=>ICON[n]?ICON[n]+'\u00a0'+n:n;   // shown only: records keep the plain name
 const label=r=>r.k==='Заробіток'&&r.c<0?'Збиток на роботі':r.k;
@@ -212,7 +212,7 @@ function draw(){
   $('fromp').hidden=!f&&!y;$('fromp').textContent=[f?'Із накопичень витрачено '+money(f):'',y?'У накопичення прийшло '+money(y):''].filter(Boolean).join(' · ');
   $('pots').textContent='🏦 Накопичення: '+(CURS.filter(w=>tot.pots[w]).map(w=>FLAG[w]+'\u00a0'+money(tot.pots[w],w)).join(' · ')||'0\u00a0₴');
   $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
-  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);const wk=work(month);$('jin').textContent=money(wk.earned);$('jout').textContent=money(wk.taken);$('jrest').textContent=restText(tot.job);if(wk.costs)$('jrest').append(el('small','','податок і витрати '+money(wk.costs)));$('inc').textContent=money(i);$('out').textContent=money(o);
+  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);const wk=work(month);$('jin').textContent=money(wk.earned);$('jout').textContent=money(wk.taken);$('jrest').textContent=restText(tot.job);if(wk.costs)$('jrest').append(el('small','','обіди, податок, витрати '+money(wk.costs)));$('inc').textContent=money(i);$('out').textContent=money(o);
   $('bar').className=i||o?'has':'';$('bar').firstElementChild.style.width=(o?i?Math.min(100,o/i*100):100:0)+'%';
   const g=new Map();for(const r of all)if(r.c<0&&!quiet(r)){const n=label(r)||'Інше',k=n.toLowerCase(),x=g.get(k)||{n,s:0};x.s-=r.c;g.set(k,x)}
   const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
@@ -266,7 +266,7 @@ $('rate').oninput=()=>$('calc').oninput();
 $('rate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rate').blur()}};
 const kinds=on=>{const s=cat===SAVE;$('kinds').hidden=!on;$('ends').hidden=on||s;$('saves').hidden=!s};
 const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';const have=totals('9999-99').pots;own=CURS.filter(w=>have[w]>0);pay='card';pot='$';
-  if(c==='Заробіток')pay='job';   // earned now, taken from work later
+  if(c==='Заробіток'||c===LUNCH)pay='job';   // earned now, taken from work later; lunch is paid out of what is earned
   if(c==='Стипендія'){pay='pot';pot='₴'}   // it comes to a separate card that isn't used for paying
   setup();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
 $('day').onclick=()=>{try{$('day').showPicker()}catch{}};
@@ -330,15 +330,16 @@ const jamt=()=>{const v=$('jsum').value.trim();return v?calc(v):0};
 const jdraw=()=>{const c=jamt(),n=c>0?c:0;$('jerr').hidden=true;$('jtake').textContent=n?'Забрав '+money(n):'Забрав усе'+(real.job>0?': '+money(real.job):'');$('jtax').textContent='🧾 Податок '+money(n||50000);
   for(const b of $('jto').children)b.setAttribute('aria-pressed',b.value===jto)};
 const jbad=t=>{$('jerr').textContent=t;$('jerr').hidden=false;$('jsum').focus()};
-$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent=restText(real.job);const old=oldPay().reduce((n,[,r])=>n+r.c,0);$('jold').hidden=!old;$('jold').textContent='Додати сюди старі заробітки: '+money(old);jdraw();$('jdlg').showModal();$('jsum').focus()};
+$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent=restText(real.job);const old=oldPay().reduce((n,[,r])=>n+r.c,0);$('jold').hidden=!oldPay().length;$('jold').textContent='Додати сюди старі заробітки й обіди: '+signed(old);jdraw();$('jdlg').showModal();$('jsum').focus()};
 // Earnings are always earned at work first. Older ones, saved straight to the card or in cash, move here, and the card and cash keep the sums they show.
-const oldPay=()=>entries().filter(([,r])=>valid(r)&&r.k==='Заробіток'&&r.c>0&&r.p!=='job'&&!r.w);
-const moveOld=()=>{const a=oldPay(),was=new Map(a),part=c=>a.reduce((n,[,r])=>n+((r.p==='cash')===c?r.c:0),0),pc=part(false),ph=part(true),sum=pc+ph;if(!sum)return;
+// So do lunches at work from before they were taken from the earnings by default.
+const oldPay=()=>entries().filter(([,r])=>valid(r)&&r.p!=='job'&&!r.w&&(r.k==='Заробіток'&&r.c>0||r.k===LUNCH&&r.c<0&&r.t<Date.UTC(2026,11,30,12)));
+const moveOld=()=>{const a=oldPay(),was=new Map(a),part=c=>a.reduce((n,[,r])=>n+((r.p==='cash')===c?r.c:0),0),pc=part(false),ph=part(true),sum=pc+ph;if(!a.length)return;
   const o=store.all(),d=a.map(([,r])=>r.d).sort()[0],fix='m/'+d.slice(0,7)+'/r/oldpay'+Date.now().toString(36);
   for(const[p]of a)if(o[p])o[p]={...o[p],p:'job'};
-  o[fix]={k:FIX,c:0,pc,ph,n:'старі заробітки',d,t:1};
+  o[fix]={k:FIX,c:0,pc,ph,n:'старі записи роботи',d,t:1};
   try{store.write(o)}catch{return jbad('Не вдалося зберегти: на телефоні бракує місця')}
-  $('jdlg').close();toast('Додано заробітків '+money(sum),()=>{const o=store.all();for(const[p]of a)if(o[p])o[p]=was.get(p);delete o[fix];store.write(o)},'Скасувати')};
+  $('jdlg').close();toast('Записи роботи оновлено: '+signed(sum),()=>{const o=store.all();for(const[p]of a)if(o[p])o[p]=was.get(p);delete o[fix];store.write(o)},'Скасувати')};
 $('jold').onclick=moveOld;
 $('jsum').oninput=jdraw;$('jcancel').onclick=()=>$('jdlg').close();
 $('jdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('jsum').blur()};
