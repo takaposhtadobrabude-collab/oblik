@@ -193,12 +193,14 @@ const totals=upto=>{
   return t};
 
 // Work since the last time everything was taken: earned − taken − costs = left. A correction counts as earned.
+// What was earned straight to the card, cash or savings is earned and taken at once.
 const work=upto=>{const w={earned:0,taken:0,costs:0,left:0},a=[];
-  for(const[p,r]of entries())if(p.slice(2,9)<=upto&&valid(r)&&(isMove(r)?r.pj:!r.w&&r.p==='job'))a.push(r);
+  for(const[p,r]of entries())if(p.slice(2,9)<=upto&&valid(r)&&(isMove(r)?r.pj:!r.w&&r.p==='job'||r.k==='Заробіток'&&r.c>0))a.push(r);
   a.sort((x,y)=>x.d.localeCompare(y.d)||(x.t||0)-(y.t||0));
-  for(const r of a){if(!w.left)w.earned=w.taken=w.costs=0;
-    if(r.k===TAKE)w.taken-=r.pj;else if(isMove(r))w.earned+=r.pj;else if(r.c>0)w.earned+=r.c;else w.costs-=r.c;
-    w.left=w.earned-w.taken-w.costs}
+  let done=false;
+  for(const r of a){if(done)w.earned=w.taken=w.costs=0;
+    if(!isMove(r)&&(r.w||r.p!=='job')){w.earned+=r.c;w.taken+=r.c}else if(r.k===TAKE)w.taken-=r.pj;else if(isMove(r))w.earned+=r.pj;else if(r.c>0)w.earned+=r.c;else w.costs-=r.c;
+    w.left=w.earned-w.taken-w.costs;done=r.k===TAKE&&!w.left}
   return w};
 const restText=n=>n<0?'Забрав наперед: '+money(-n):'Залишилось: '+money(n);
 
@@ -329,13 +331,14 @@ const jdraw=()=>{const c=jamt(),n=c>0?c:0;$('jerr').hidden=true;$('jtake').textC
 const jbad=t=>{$('jerr').textContent=t;$('jerr').hidden=false;$('jsum').focus()};
 $('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent=restText(real.job);const old=oldPay().reduce((n,[,r])=>n+r.c,0);$('jold').hidden=!old;$('jold').textContent='Додати сюди старі заробітки: '+money(old);jdraw();$('jdlg').showModal();$('jsum').focus()};
 // Earnings from before this account existed were saved as money on the card. They move here, and the card keeps the sum it shows.
-const oldPay=()=>entries().filter(([,r])=>valid(r)&&r.k==='Заробіток'&&r.c>0&&!r.p&&!r.w&&r.t<Date.UTC(2026,11,30,11,30));
-$('jold').onclick=()=>{const a=oldPay(),sum=a.reduce((n,[,r])=>n+r.c,0);if(!sum)return;
+const oldPay=()=>entries().filter(([,r])=>valid(r)&&r.k==='Заробіток'&&r.c>0&&!r.p&&!r.w&&r.t<Date.UTC(2026,11,30,12));
+const moveOld=()=>{const a=oldPay(),sum=a.reduce((n,[,r])=>n+r.c,0);if(!sum)return;
   const o=store.all(),d=a.map(([,r])=>r.d).sort()[0],fix='m/'+d.slice(0,7)+'/r/oldpay'+Date.now().toString(36);
   for(const[p]of a)if(o[p])o[p]={...o[p],p:'job'};
   o[fix]={k:FIX,c:0,pc:sum,ph:0,n:'старі заробітки',d,t:1};
   try{store.write(o)}catch{return jbad('Не вдалося зберегти: на телефоні бракує місця')}
   $('jdlg').close();toast('Додано заробітків '+money(sum),()=>{const o=store.all();for(const[p]of a)if(o[p]){o[p]={...o[p]};delete o[p].p}delete o[fix];store.write(o)},'Скасувати')};
+$('jold').onclick=moveOld;
 $('jsum').oninput=jdraw;$('jcancel').onclick=()=>$('jdlg').close();
 $('jdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('jsum').blur()};
 for(const b of $('jto').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{jto=b.value;jdraw()}}
@@ -364,7 +367,10 @@ $('copy').onclick=async()=>{const s=['Дата\tКатегорія\tНазва\t
 draw();addEventListener('online',flush);
 (async()=>{const slow=setTimeout(()=>note('Записи ще завантажуються. Перевір інтернет.'),10000);let d=null;try{localStorage.setItem('oblik-test','1');localStorage.removeItem('oblik-test');store.all();d=store.db}catch{}clearTimeout(slow);
   if(!d){loaded=true;draw();note('Браузер не дає зберігати записи. Вимкни приватний режим.');return}
-  db=d;note('');open(month);flush()})();
+  db=d;note('');
+  // Done by itself, unless a sum for work was already typed by hand: it may hold these earnings
+  if(oldPay().length&&!entries().some(([,r])=>r?.k===FIX&&r.pj))moveOld();
+  open(month);flush()})();
 }
 </script>
 
