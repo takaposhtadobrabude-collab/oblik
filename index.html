@@ -69,7 +69,7 @@ select{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-ra
 section{padding-block:20px;border-top:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .t{margin-top:12px}.t div{display:flex;justify-content:space-between;gap:12px}.t div span:first-child{overflow-wrap:anywhere}.t i{display:block;height:8px;border-radius:4px;background:var(--outb);margin-top:4px}
-.d{display:flex;justify-content:space-between;color:var(--gray);font-size:14px;margin-top:18px}
+.d{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:8px;padding:0 14px;font-size:15px;text-align:left}.d span:first-child{flex:1}.d span:not(:first-child){flex:none;font-weight:400;color:var(--gray)}.none{color:var(--gray);padding:10px 14px 0}
 .r{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;border-radius:0;padding:0;min-height:48px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
 .r span{overflow-wrap:anywhere}.r small{display:block;color:var(--gray);font-size:14px}.r b{flex:none;color:var(--out)}.r.p b{color:var(--in)}.r.s b{color:var(--ink)}
 #empty{color:var(--gray);padding-top:12px}
@@ -215,6 +215,9 @@ const jcosts=w=>{$('jtab').hidden=!w.costs;$('jlist').hidden=!w.costs||!jopen;$(
   $('jlist').replaceChildren(...[...g].map(([n,a])=>[n,a,a.reduce((t,r)=>t-r.c,0)]).sort((x,y)=>y[2]-x[2]).flatMap(([n,a,t])=>[row('g',n,money(t)),...a.reverse().map(r=>row('i',new Date(r.d+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+(r.n?', '+r.n:''),money(-r.c)))]))};
 $('jtab').onclick=()=>{jopen=!jopen;draw()};
 
+// Only today's records are unfolded. Tapping a day folds or unfolds it.
+const folds=new Map(),isOpen=d=>folds.get(d)??d===today();
+
 function draw(){
   const all=rows(),now=today().slice(0,7),tot=totals(month);let i=0,o=0,f=0,y=0;for(const r of all)if(!quiet(r)){r.c>0?i+=r.c:o-=r.c;if(r.w)r.c<0?f-=r.c:y+=r.c}
   const mname=new Date(month+'-01T00:00').toLocaleDateString('uk-UA',{month:'long'});
@@ -229,8 +232,9 @@ function draw(){
   const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
   $('tops').replaceChildren(...tops.map(x=>{const t=el('div','t'),l=el('div'),b=el('i');l.append(el('span','',pic(x.n)),el('b','',money(x.s)));b.style.width=Math.max(2,x.s/tops[0].s*100)+'%';t.append(l,b);return t}));
   $('empty').hidden=!!all.length;$('empty').textContent=loaded?'Тут з’являться записи за цей місяць.':'Завантажую записи…';$('copy').hidden=!all.length;
-  const out=[];let day='';
-  for(const r of all){if(r.d!==day){day=r.d;const its=all.filter(x=>x.d===day&&!quiet(x)),s=its.reduce((n,x)=>n+x.c,0),h=el('div','d');h.append(el('span','',sayDay(day)),el('span','',its.length?(s>0?'+':'')+money(s):''));out.push(h)}
+  const out=[];let day='';if(all.length&&month===now&&!all.some(r=>r.d===today()))out.push(el('p','none','Сьогодні записів ще немає'));
+  for(const r of all){if(r.d!==day){day=r.d;const its=all.filter(x=>x.d===day&&!quiet(x)),s=its.reduce((n,x)=>n+x.c,0),h=el('button','d'),on=isOpen(day),d0=day;h.type='button';h.setAttribute('aria-expanded',on);h.onclick=()=>{folds.set(d0,!on);draw()};h.append(el('span','',sayDay(day)),el('span','',its.length?(s>0?'+':'')+money(s):''),el('span','',on?'▴':'▾'));out.push(h)}
+    if(!isOpen(day))continue;
     const sv=quiet(r),b=el('button',sv?'r s':r.c>0?'r p':'r');b.dataset.id=r.id;const w=el('span','',pic(label(r))||r.n||(r.c>0?'Дохід':'Розхід'));const sub=[sv?did(r):r.w?(r.c<0?'із накопичень ':'у накопичення ')+FLAG[r.w]:'',isMove(r)||r.w&&!isSave(r)||isSave(r)&&!r.c?'':PLACE[place(r)],r.k?r.n:''].filter(Boolean).join(', ');if(sub)w.append(el('small','',sub));b.append(w,el('b','',r.k===MOVE?money(Math.abs(r.pc)):r.k===TAKE?money(Math.abs(r.pj)):r.k===FIX?signed((r.pc||0)+(r.ph||0)+(r.pj||0)):sv?(r.a>0?'+':'')+money(r.a,r.w):(r.c>0?'+':'')+money(r.c)));b.onclick=()=>edit(r);out.push(b)}
   $('list').replaceChildren(...out);
 }
@@ -307,7 +311,7 @@ function record(sign,half){const all=typed(sign);if(!all)return;const c=half?Mat
   keepNew({c:sign*c,n,...(usd()?{u:amt,x:rate()}:{}),...(w?{w,a:sign*amt}:pay!=='card'?{p:pay}:{})},(sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase())}
 function keepNew(part,say){const d=$('day').value||today(),t=Date.now(),r={...part,k:cat,d,t},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
   $('wdlg').close();$('rate').value='';for(const i of['calc','title','day'])fill(i,'');
-  if(m!==month)open(m);put(id,r,m);toast(say,()=>put(id,null,m),'Скасувати')}
+  if(d!==today())folds.set(d,true);else folds.delete(d);if(m!==month)open(m);put(id,r,m);toast(say,()=>put(id,null,m),'Скасувати')}
 // how: 1 put aside from the money at hand, -1 taken back
 function save(how){const amt=calc($('calc').value);if(!(amt>0))return wrong('Введи суму, більшу за нуль','calc');
   if(usd()&&!rate())return wrong('Впиши курс, наприклад 42,50','rate');
