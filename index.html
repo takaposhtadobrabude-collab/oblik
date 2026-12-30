@@ -178,11 +178,11 @@ const totals=upto=>{let o={};try{o=store.all()}catch{}
   return t};
 
 function draw(){
-  const all=rows(),now=today().slice(0,7),tot=totals(month);let i=0,o=0,f=0;for(const r of all)if(!quiet(r)){r.c>0?i+=r.c:o-=r.c;if(r.w)f-=r.c}
+  const all=rows(),now=today().slice(0,7),tot=totals(month);let i=0,o=0,f=0,y=0;for(const r of all)if(!quiet(r)){r.c>0?i+=r.c:o-=r.c;if(r.w)r.c<0?f-=r.c:y+=r.c}
   const mname=new Date(month+'-01T00:00').toLocaleDateString('uk-UA',{month:'long'});
   $('lname').textContent=month<now?'Залишок на '+new Date(+month.slice(0,4),+month.slice(5),0).toLocaleDateString('uk-UA',{day:'numeric',month:'long'}):'Залишок';
   $('oname').textContent='Витрати за '+mname;$('iname').textContent='Дохід за '+mname;
-  $('fromp').hidden=!f;$('fromp').textContent='з них із накопичень '+money(f);
+  $('fromp').hidden=!f&&!y;$('fromp').textContent=[f?'Із накопичень витрачено '+money(f):'',y?'У накопичення прийшло '+money(y):''].filter(Boolean).join(' · ');
   $('pots').textContent='🏦 Накопичення: '+(CURS.filter(w=>tot.pots[w]).map(w=>FLAG[w]+'\u00a0'+money(tot.pots[w],w)).join(' · ')||'0\u00a0₴');
   $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
   $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);$('inc').textContent=money(i);$('out').textContent=money(o);
@@ -193,7 +193,7 @@ function draw(){
   $('empty').hidden=!!all.length;$('empty').textContent=loaded?'Тут з’являться записи за цей місяць.':'Завантажую записи…';$('copy').hidden=!all.length;
   const out=[];let day='';
   for(const r of all){if(r.d!==day){day=r.d;const its=all.filter(x=>x.d===day&&!quiet(x)),s=its.reduce((n,x)=>n+x.c,0),h=el('div','d');h.append(el('span','',sayDay(day)),el('span','',its.length?(s>0?'+':'')+money(s):''));out.push(h)}
-    const sv=quiet(r),b=el('button',sv?'r s':r.c>0?'r p':'r');b.dataset.id=r.id;const w=el('span','',pic(label(r))||r.n||(r.c>0?'Дохід':'Розхід'));const sub=[sv?did(r):r.w?'із накопичень '+FLAG[r.w]:'',r.p==='cash'?'💵 готівка':'',r.k?r.n:''].filter(Boolean).join(', ');if(sub)w.append(el('small','',sub));b.append(w,el('b','',r.k===MOVE?money(Math.abs(r.pc)):r.k===FIX?signed((r.pc||0)+(r.ph||0)):sv?(r.a>0?'+':'')+money(r.a,r.w):(r.c>0?'+':'')+money(r.c)));b.onclick=()=>edit(r);out.push(b)}
+    const sv=quiet(r),b=el('button',sv?'r s':r.c>0?'r p':'r');b.dataset.id=r.id;const w=el('span','',pic(label(r))||r.n||(r.c>0?'Дохід':'Розхід'));const sub=[sv?did(r):r.w?(r.c<0?'із накопичень ':'у накопичення ')+FLAG[r.w]:'',r.p==='cash'?'💵 готівка':'',r.k?r.n:''].filter(Boolean).join(', ');if(sub)w.append(el('small','',sub));b.append(w,el('b','',r.k===MOVE?money(Math.abs(r.pc)):r.k===FIX?signed((r.pc||0)+(r.ph||0)):sv?(r.a>0?'+':'')+money(r.a,r.w):(r.c>0?'+':'')+money(r.c)));b.onclick=()=>edit(r);out.push(b)}
   $('list').replaceChildren(...out);
 }
 function put(id,r,m){queue.push({id,m,r});if(!keep()&&!db)note('Немає доступу до сховища. Не закривай сторінку, поки запис не збережеться.');draw();flush()}
@@ -225,19 +225,21 @@ let pot='$',pay='card',own=[];
 const src=()=>cat!==SAVE&&pay==='pot'?pot:'';
 const cur=()=>cat===SAVE?pot:src()||(cat==='Оренда'?'$':'₴');
 const usd=()=>cur()!=='₴';
-const setup=()=>{$('rate').hidden=!usd();$('calc').placeholder='Сума'+(usd()||src()||cat===SAVE?', '+cur():'');$('earn').hidden=!!src();$('spend').classList.toggle('one',!!src());
-  for(const b of $('cur').children){b.setAttribute('aria-pressed',b.value===pot);b.hidden=cat!==SAVE&&!own.includes(b.value)}
+const setup=()=>{$('rate').hidden=!usd();$('calc').placeholder='Сума'+(usd()||src()||cat===SAVE?', '+cur():'');
+  for(const b of $('cur').children){b.setAttribute('aria-pressed',b.value===pot);}
   $('cur').hidden=cat!==SAVE&&pay!=='pot';
-  for(const b of $('pay').children){b.setAttribute('aria-pressed',b.value===pay);if(b.value==='pot')b.hidden=cat===SAVE||!own.length}
+  for(const b of $('pay').children){b.setAttribute('aria-pressed',b.value===pay);if(b.value==='pot')b.hidden=cat===SAVE}
   $('calc').oninput()};
 $('cur').append(...CURS.map(w=>{const b=el('button','',FLAG[w]+' '+w);b.type='button';b.value=w;b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{pot=w;$('rate').value='';setup()};return b}));
-for(const b of $('pay').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{pay=b.value;if(pay==='pot'&&!own.includes(pot))pot=own[0];setup()}}
+for(const b of $('pay').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{pay=b.value;if(pay==='pot'&&!own.includes(pot))pot=own[0]||'₴';setup()}}
 $('pots').onclick=()=>{$('new').onclick();$('cdlg').close();sumFor(SAVE)};
 const rate=()=>{const s=$('rate').value.replace(/\s/g,'').replace(',','.');return/^\d{1,4}(\.\d{0,4})?$/.test(s)&&+s>0?+s:0};
 $('rate').oninput=()=>$('calc').oninput();
 $('rate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rate').blur()}};
 const kinds=on=>{const s=cat===SAVE;$('kinds').hidden=!on;$('ends').hidden=on||s;$('saves').hidden=!s};
-const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';const have=totals('9999-99').pots;own=CURS.filter(w=>have[w]>0);pay='card';pot='$';setup();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
+const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='Інше'?'Що саме?':'Назва';const have=totals('9999-99').pots;own=CURS.filter(w=>have[w]>0);pay='card';pot='$';
+  if(c==='Стипендія'){pay='pot';pot='₴'}   // it comes to a separate card that isn't used for paying
+  setup();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
 $('day').onclick=()=>{try{$('day').showPicker()}catch{}};
 $('day').oninput=$('day').onchange=()=>{const v=$('day').value;$('whend').textContent=v&&v!==today()?new Date(v+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'}):'Інша дата'};
 $('ecat').append(...['',...CATS.slice(1)].map(c=>{const o=el('option','',c?pic(c):'Не вибрано');o.value=c;return o}));
@@ -261,9 +263,9 @@ const typed=sign=>{const c=calc($('calc').value),bad=!c?'Введи суму а�
   if(!bad&&usd()&&!rate())return wrong('Впиши курс, наприклад 42,50','rate');
   $('werr').textContent=bad;$('werr').hidden=!bad;$('res').hidden=!!bad;if(bad)$('calc').focus();return bad?0:usd()?Math.round(Math.abs(c)*rate()):Math.abs(c)};
 function record(sign,half){const all=typed(sign);if(!all)return;const c=half?Math.round(all/2):all;if(!c)return;
-  const amt=Math.abs(calc($('calc').value)),w=src();if(w&&lacks(w,amt))return;
+  const full=Math.abs(calc($('calc').value)),amt=half?Math.round(full/2):full,w=src();if(w&&sign<0&&lacks(w,amt))return;
   const n=$('title').value.trim();
-  keepNew({c:sign*c,n,...(usd()?{u:amt,x:rate()}:{}),...(w?{w,a:-amt}:pay==='cash'?{p:'cash'}:{})},(sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase())}
+  keepNew({c:sign*c,n,...(usd()?{u:amt,x:rate()}:{}),...(w?{w,a:sign*amt}:pay==='cash'?{p:'cash'}:{})},(sign>0?'Дохід ':'Розхід ')+money(c)+', '+cat.toLowerCase())}
 function keepNew(part,say){const d=$('day').value||today(),t=Date.now(),r={...part,k:cat,d,t},id=t.toString(36)+Math.random().toString(36).slice(2,8),m=d.slice(0,7);
   $('wdlg').close();$('rate').value='';for(const i of['calc','title','day'])fill(i,'');
   if(m!==month)open(m);put(id,r,m);toast(say,()=>put(id,null,m),'Скасувати')}
@@ -301,7 +303,7 @@ $('eout').onclick=()=>kind(-1);$('ein').onclick=()=>kind(1);
 function edit(r){editing={...r,m:month};kind(Math.sign(r.c));$('eerr').hidden=true;$('eamount').value=num(r.c);$('etitle').value=r.n||'';$('ecat').value=r.k||'';$('eday').value=r.d;
   const fixed=!!r.w||isMove(r);for(const i of['ekind','eal'])$(i).hidden=fixed;$('ecl').hidden=quiet(r);$('epl').hidden=isMove(r)||!!r.w&&!isSave(r);$('epay').value=r.p==='cash'?'cash':'card';$('enote').hidden=!fixed;
   $('enote').textContent=fixed?did2(r)+' Щоб змінити суму, видали запис і додай новий.':'';$('dlg').showModal()}
-const did2=r=>isMove(r)?pic(r.k)+': '+did(r)+(r.k===MOVE?' '+money(Math.abs(r.pc)):'')+'.':(isSave(r)?did(r)+' ':'Із накопичень: ')+money(Math.abs(r.a),r.w)+(r.x?' по '+String(r.x).replace('.',',')+' = '+money(Math.abs(r.c)):'')+'.';
+const did2=r=>isMove(r)?pic(r.k)+': '+did(r)+(r.k===MOVE?' '+money(Math.abs(r.pc)):'')+'.':(isSave(r)?did(r)+' ':r.c<0?'Із накопичень: ':'У накопичення: ')+money(Math.abs(r.a),r.w)+(r.x?' по '+String(r.x).replace('.',',')+' = '+money(Math.abs(r.c)):'')+'.';
 $('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const c=editing.w||isMove(editing)?1:cents($('eamount').value);if(!c){$('eerr').textContent='Введи суму, наприклад 237,50';$('eerr').hidden=false;return}
   const{id,m,...old}=editing,d=$('eday').value||old.d,to=d.slice(0,7),n=$('etitle').value.trim(),t=old.t||Date.now(),k=$('ecat').value,p=$('epl').hidden?old.p:$('epay').value==='cash'?'cash':undefined;$('dlg').close();
   put(id,old.w||isMove(old)?{...old,n,d,t,p,k:quiet(old)?old.k:k}:{c:ekind*c,n,k,d,t,p,...(old.x&&ekind*c===old.c?{u:old.u,x:old.x}:{})},to);if(to!==m)put(id,null,m)};
