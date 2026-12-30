@@ -118,7 +118,7 @@ dialog form{display:grid;gap:12px}#ekind{display:grid;grid-template-columns:1fr 
 <button type="button" id="tocard">Поповнити картку</button>
 <p class="ci">Або впиши, скільки є насправді. Різниця не піде у витрати чи дохід.</p>
 <div class="row"><label>💳 Картка, ₴<input id="rcard" inputmode="decimal" maxlength="16"></label><label>💵 Готівка, ₴<input id="rcash" inputmode="decimal" maxlength="16"></label></div>
-<label>💼 Ще не забрав із роботи, ₴<input id="rjob" inputmode="decimal" maxlength="16"></label>
+<label>💼 На роботі залишилось, ₴<input id="rjob" inputmode="decimal" maxlength="16"></label>
 <p id="aerr" class="err" role="alert" hidden></p>
 <button type="submit" class="go plus">Уточнити залишок</button>
 </form></dialog>
@@ -197,7 +197,7 @@ function draw(){
   $('fromp').hidden=!f&&!y;$('fromp').textContent=[f?'Із накопичень витрачено '+money(f):'',y?'У накопичення прийшло '+money(y):''].filter(Boolean).join(' · ');
   $('pots').textContent='🏦 Накопичення: '+(CURS.filter(w=>tot.pots[w]).map(w=>FLAG[w]+'\u00a0'+money(tot.pots[w],w)).join(' · ')||'0\u00a0₴');
   $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
-  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);$('job').textContent='💼 На роботі: '+money(tot.job);$('inc').textContent=money(i);$('out').textContent=money(o);
+  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);$('job').textContent='💼 На роботі залишилось: '+money(tot.job);$('inc').textContent=money(i);$('out').textContent=money(o);
   $('bar').className=i||o?'has':'';$('bar').firstElementChild.style.width=(o?i?Math.min(100,o/i*100):100:0)+'%';
   const g=new Map();for(const r of all)if(r.c<0&&!quiet(r)){const n=label(r)||'Інше',k=n.toLowerCase(),x=g.get(k)||{n,s:0};x.s-=r.c;g.set(k,x)}
   const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
@@ -314,7 +314,7 @@ const jamt=()=>{const v=$('jsum').value.trim();return v?calc(v):0};
 const jdraw=()=>{const c=jamt(),n=c>0?c:0;$('jerr').hidden=true;$('jtake').textContent=n?'Забрав '+money(n):'Забрав усе'+(real.job>0?': '+money(real.job):'');$('jtax').textContent='🧾 Податок '+money(n||50000);
   for(const b of $('jto').children)b.setAttribute('aria-pressed',b.value===jto)};
 const jbad=t=>{$('jerr').textContent=t;$('jerr').hidden=false;$('jsum').focus()};
-$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent='Ще не забрав: '+money(real.job);jdraw();$('jdlg').showModal();$('jsum').focus()};
+$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent='Залишилось: '+money(real.job);jdraw();$('jdlg').showModal();$('jsum').focus()};
 $('jsum').oninput=jdraw;$('jcancel').onclick=()=>$('jdlg').close();
 $('jdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('jsum').blur()};
 for(const b of $('jto').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{jto=b.value;jdraw()}}
