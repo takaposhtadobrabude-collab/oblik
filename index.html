@@ -57,7 +57,7 @@ input{width:100%;background:var(--field);padding:0 14px}
 .go{height:56px;font-size:17px}.minus{background:var(--outb);color:#fff}.plus{background:var(--inb);color:#fff}
 label{font-size:14px;color:var(--gray)}label input{color:var(--ink);font-size:16px;margin-top:4px}
 .pick{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:var(--field);color:var(--ink);font-weight:600}.pick input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid #2f6fed}
-#cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cats button{display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;padding:6px 12px;line-height:1.2}#cats button span:first-child{font-size:22px;flex:none}#cats button:last-child:nth-child(even){grid-column:1/-1}#cats #ccancel{justify-content:center;background:none;border:2px solid var(--line)}#cats{margin-bottom:0}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}#cats button{display:flex;align-items:center;gap:7px;text-align:left;min-height:52px;padding:6px 9px;font-size:15px;line-height:1.2}#cats button span:first-child{font-size:22px;flex:none}#cats #ccancel{grid-column:1/-1;justify-content:center;background:none;border:2px solid var(--line)}#cats{margin-bottom:0}
 select{font:inherit;font-size:16px;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--field);color:var(--ink);padding:0 12px;margin-top:4px}
 .err{color:light-dark(#b3261e,#ff9d94)}
 #note{padding:10px 14px;background:var(--field);border-radius:12px;font-size:14px;margin-bottom:12px}
@@ -101,7 +101,6 @@ dialog form{display:grid;gap:12px}#ekind{display:grid;grid-template-columns:1fr 
 .nd{display:grid;grid-template-columns:1fr auto;gap:8px}.nd .pick{font-size:15px}
 #wdlg .go{height:52px}#kinds .go{display:grid;align-content:center;padding:0 6px;font-size:15px;line-height:1.2}#kinds b{font-size:17px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.seg button{padding:0 4px;font-size:15px;white-space:nowrap}#pay{grid-auto-columns:auto;gap:6px}#pay button{font-size:13px;line-height:1.2;height:48px;padding:0 2px}#pay span{display:block;font-size:17px}.seg button[aria-pressed=true]{background:light-dark(#bfe0c9,#2b6243)}.one{grid-column:1/-1}
-#cats .wide{grid-column:1/-1;background:light-dark(#d3ead9,#1f4a31)}
 </style>
 <dialog id="wdlg" aria-labelledby="wt"><form autocomplete="off">
 <div class="wh"><button type="button" id="wback" aria-label="Назад до категорій">‹</button><h2 id="wt"></h2><button type="button" id="wcancel" aria-label="Закрити">×</button></div>
@@ -152,7 +151,7 @@ const store=(()=>{const KEY='oblik-data',subs=new Set();
 {
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),KEY='oblik-queue';
 const SAVE='Накопичення',CURS=['$','€','₴'],FLAG={'$':'🇺🇸','€':'🇪🇺','₴':'🇺🇦'};
-const CATS=[SAVE,'Заробіток','Продукти','Снеки та солодощі','Обід на роботі','Кафе та ресторани','Куріння','Оренда','Комуналка','Транспорт','Підписки','Побут','Одяг','Ліки','Інше','Стипендія'];
+const CATS=['Заробіток','Продукти','Снеки та солодощі','Обід на роботі','Кафе та ресторани','Куріння','Оренда','Комуналка','Транспорт','Підписки','Побут','Одяг','Ліки','Інше','Стипендія',SAVE];
 const MOVE='Поповнення картки',FIX='Уточнення',TAKE='Забрав із роботи',TAX='Податок',LUNCH='Обід на роботі';
 const ICON={'Поповнення картки':'💳','Уточнення':'✏️','Забрав із роботи':'💼','Податок':'🧾','Накопичення':'🏦','Продукти':'🛒','Снеки та солодощі':'🍫','Побут':'🧻','Оренда':'🏠','Комуналка':'💡','Підписки':'📱','Транспорт':'🚕','Одяг':'👕','Ліки':'💊','Куріння':'🚬','Кафе та ресторани':'🍽️','Обід на роботі':'🍱','Заробіток':'💰','Інше':'📦','Стипендія':'🎓','Збиток на роботі':'📉'};
 const pic=n=>ICON[n]?ICON[n]+'\u00a0'+n:n;   // shown only: records keep the plain name
@@ -255,7 +254,6 @@ const fill=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('input',{bubbles:tr
 let cat='';
 $('cats').append(...CATS.map(c=>{const b=el('button'),e=el('span','',ICON[c]);e.setAttribute('aria-hidden','true');b.append(e,el('span','',c));b.type='button';b.onclick=()=>{$('cdlg').close();sumFor(c)};return b}));
 $('new').onclick=()=>{$('rate').value='';for(const i of['calc','title','day'])fill(i,'');$('cdlg').showModal()};
-$('cats').firstElementChild.className='wide';
 $('cats').append($('ccancel'));   // the last cell of the grid
 $('ccancel').onclick=()=>$('cdlg').close();
 $('cdlg').onclick=e=>{if(e.target===$('cdlg'))$('cdlg').close()};
@@ -283,7 +281,7 @@ const sumFor=c=>{cat=c;$('wt').textContent=pic(c);$('title').placeholder=c==='І
   setup();$('wdlg').showModal();$(c==='Інше'?'title':'calc').focus()};
 $('day').onclick=()=>{try{$('day').showPicker()}catch{}};
 $('day').oninput=$('day').onchange=()=>{const v=$('day').value;$('whend').textContent=v&&v!==today()?new Date(v+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'short'}):'Інша дата'};
-$('ecat').append(...['',...CATS.slice(1),TAX].map(c=>{const o=el('option','',c?pic(c):'Не вибрано');o.value=c;return o}));
+$('ecat').append(...['',...CATS.filter(c=>c!==SAVE),TAX].map(c=>{const o=el('option','',c?pic(c):'Не вибрано');o.value=c;return o}));
 // "2000-500*2" -> cents, by the usual order of operations; NaN when it is not a sum. A sign at the end is not counted yet.
 const calc=s=>{s=s.replace(/[\s\u00a0₴$€]/g,'').replace(/,/g,'.').replace(/[−–—]/g,'-').replace(/[×хx]/gi,'*').replace(/[÷:]/g,'/').replace(/[-+*/]$/,'');
   if(!/^\d+(\.\d*)?([-+*/]\d+(\.\d*)?)*$/.test(s))return NaN;
