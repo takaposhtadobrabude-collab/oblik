@@ -31,7 +31,7 @@ input{width:100%;background:var(--field);padding:0 14px}
 #left{font-size:clamp(36px,11vw,52px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 #sums{padding-top:18px}#bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-bottom:10px}#bar.has{background:var(--inb)}#bar i{display:block;height:100%;background:var(--outb)}
 #out{color:var(--out)}#inc{color:var(--in)}
-#top #accts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}#accts b{display:block;font-size:20px;overflow-wrap:anywhere}#top #pots,#top #job{display:block;margin-top:8px}
+#top #accts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}#top #job{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}#job .jh{grid-column:1/-1}#job small{display:block;font-size:14px;font-weight:400}#accts b,#job span b{display:block;font-size:20px;overflow-wrap:anywhere}#top #pots{display:block}#top #pots,#top #job{margin-top:8px}
 #top #accts,#top #pots,#top #job{width:100%;height:auto;padding:10px 14px;background:#ffffff1f;font-size:16px;line-height:1.4;text-align:left}
 #fromp{color:var(--gray);font-size:14px}
 .two{display:flex;justify-content:space-between;gap:16px}.two div:last-child{text-align:right}.two b{display:block;font-size:20px}
@@ -40,7 +40,7 @@ input{width:100%;background:var(--field);padding:0 14px}
 <nav><h1>Облік грошей</h1><div><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></div></nav>
 <p id="lname">Залишок</p><p id="left">0 ₴</p>
 <button id="accts" type="button" aria-label="Картка й готівка"><span>💳 Картка<b id="acard"></b></span><span>💵 Готівка<b id="acash"></b></span></button>
-<button id="job" type="button"></button>
+<button id="job" type="button"><span class="jh">💼 На роботі</span><span>Заробив<b id="jin"></b></span><span>Забрав<b id="jout"></b></span><span class="jh" id="jrest"></span></button>
 <button id="pots" type="button"></button>
 </div></header>
 <div id="sums" class="in">
@@ -125,13 +125,14 @@ dialog form{display:grid;gap:12px}#ekind{display:grid;grid-template-columns:1fr 
 <dialog id="jdlg" aria-labelledby="jt"><form autocomplete="off">
 <div class="wh"><span></span><h2 id="jt">💼 На роботі</h2><button type="button" id="jcancel" aria-label="Закрити">×</button></div>
 <p id="jleft"></p>
+<button type="button" id="jold" hidden></button>
 <input id="jsum" inputmode="decimal" maxlength="80" placeholder="Сума" aria-label="Сума">
 <div id="jto" class="seg"><button type="button" value="cash">💵 Готівкою</button><button type="button" value="card">💳 На картку</button></div>
 <p id="jerr" class="err" role="alert" hidden></p>
 <button type="button" id="jtake" class="go plus"></button>
 <div class="row"><button type="button" id="jcost">📉 Витрата</button><button type="button" id="jtax"></button></div>
 </form></dialog>
-<style>#jdlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#jdlg form{gap:10px}#jleft{text-align:center;font-weight:600}#jsum{font-size:24px;font-weight:700;height:50px}#jdlg .row button{padding:0 6px}#adlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#adlg form{gap:10px}#adlg .ci{margin:6px 0 0;font-size:14px}#adlg .row button{padding:0 6px}</style>
+<style>#jdlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#jdlg form{gap:10px}#jleft{text-align:center;font-weight:600}#jold{background:light-dark(#d3ead9,#1f4a31);padding:8px 12px;line-height:1.3}#jsum{font-size:24px;font-weight:700;height:50px}#jdlg .row button{padding:0 6px}#adlg{margin-top:max(8px,env(safe-area-inset-top));padding:10px 14px 14px}#adlg form{gap:10px}#adlg .ci{margin:6px 0 0;font-size:14px}#adlg .row button{padding:0 6px}</style>
 <dialog id="cdlg" aria-labelledby="ct"><h2 id="ct">Категорія</h2><div id="cats"></div><button type="button" id="ccancel">Скасувати</button></dialog>
 <script>
 // Records live in this browser only: {"m/2026-12/r/<id>": {c, n, k, d, t, u, x, w, a, p, pc, ph}}
@@ -181,13 +182,25 @@ const quiet=r=>isSave(r)||isMove(r);   // neither spent nor earned
 const signed=c=>(c>0?'+':'')+money(c);
 const did=r=>isMove(r)?r.k===MOVE?'з готівки':r.k===TAKE?r.pc?'на картку':'готівкою':[r.pc?'картка '+signed(r.pc):'',r.ph?'готівка '+signed(r.ph):'',r.pj?'на роботі '+signed(r.pj):''].filter(Boolean).join(', '):r.c<0?'Відклав':r.c>0?'Взяв':'Уже було';
 // Everything up to the end of a month: the money at hand and each savings pot. Spending from savings leaves the money at hand as it is.
-const totals=upto=>{let o={};try{o=store.all()}catch{}
+const entries=()=>{let o={};try{o=store.all()}catch{}
   for(const q of queue){const p='m/'+q.m+'/r/'+q.id;q.r?o[p]=q.r:delete o[p]}
+  return Object.entries(o)};
+const totals=upto=>{
   const t={card:0,cash:0,job:0,pots:{'$':0,'€':0,'₴':0}};
-  for(const[p,r]of Object.entries(o)){if(p.slice(2,9)>upto||!valid(r))continue;
+  for(const[p,r]of entries()){if(p.slice(2,9)>upto||!valid(r))continue;
     if(isMove(r)){t.card+=r.pc||0;t.cash+=r.ph||0;t.job+=r.pj||0;continue}
     if(isSave(r)||!r.w)t[place(r)]+=r.c;if(r.w in t.pots&&Number.isSafeInteger(r.a))t.pots[r.w]+=r.a}
   return t};
+
+// Work since the last time everything was taken: earned − taken − costs = left. A correction counts as earned.
+const work=upto=>{const w={earned:0,taken:0,costs:0,left:0},a=[];
+  for(const[p,r]of entries())if(p.slice(2,9)<=upto&&valid(r)&&(isMove(r)?r.pj:!r.w&&r.p==='job'))a.push(r);
+  a.sort((x,y)=>x.d.localeCompare(y.d)||(x.t||0)-(y.t||0));
+  for(const r of a){if(!w.left)w.earned=w.taken=w.costs=0;
+    if(r.k===TAKE)w.taken-=r.pj;else if(isMove(r))w.earned+=r.pj;else if(r.c>0)w.earned+=r.c;else w.costs-=r.c;
+    w.left=w.earned-w.taken-w.costs}
+  return w};
+const restText=n=>n<0?'Забрав наперед: '+money(-n):'Залишилось: '+money(n);
 
 function draw(){
   const all=rows(),now=today().slice(0,7),tot=totals(month);let i=0,o=0,f=0,y=0;for(const r of all)if(!quiet(r)){r.c>0?i+=r.c:o-=r.c;if(r.w)r.c<0?f-=r.c:y+=r.c}
@@ -197,7 +210,7 @@ function draw(){
   $('fromp').hidden=!f&&!y;$('fromp').textContent=[f?'Із накопичень витрачено '+money(f):'',y?'У накопичення прийшло '+money(y):''].filter(Boolean).join(' · ');
   $('pots').textContent='🏦 Накопичення: '+(CURS.filter(w=>tot.pots[w]).map(w=>FLAG[w]+'\u00a0'+money(tot.pots[w],w)).join(' · ')||'0\u00a0₴');
   $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
-  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);$('job').textContent='💼 На роботі залишилось: '+money(tot.job);$('inc').textContent=money(i);$('out').textContent=money(o);
+  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);const wk=work(month);$('jin').textContent=money(wk.earned);$('jout').textContent=money(wk.taken);$('jrest').textContent=restText(tot.job);if(wk.costs)$('jrest').append(el('small','','податок і витрати '+money(wk.costs)));$('inc').textContent=money(i);$('out').textContent=money(o);
   $('bar').className=i||o?'has':'';$('bar').firstElementChild.style.width=(o?i?Math.min(100,o/i*100):100:0)+'%';
   const g=new Map();for(const r of all)if(r.c<0&&!quiet(r)){const n=label(r)||'Інше',k=n.toLowerCase(),x=g.get(k)||{n,s:0};x.s-=r.c;g.set(k,x)}
   const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
@@ -314,7 +327,15 @@ const jamt=()=>{const v=$('jsum').value.trim();return v?calc(v):0};
 const jdraw=()=>{const c=jamt(),n=c>0?c:0;$('jerr').hidden=true;$('jtake').textContent=n?'Забрав '+money(n):'Забрав усе'+(real.job>0?': '+money(real.job):'');$('jtax').textContent='🧾 Податок '+money(n||50000);
   for(const b of $('jto').children)b.setAttribute('aria-pressed',b.value===jto)};
 const jbad=t=>{$('jerr').textContent=t;$('jerr').hidden=false;$('jsum').focus()};
-$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent='Залишилось: '+money(real.job);jdraw();$('jdlg').showModal();$('jsum').focus()};
+$('job').onclick=()=>{real=totals('9999-99');jto='cash';$('jsum').value='';$('jleft').textContent=restText(real.job);const old=oldPay().reduce((n,[,r])=>n+r.c,0);$('jold').hidden=!old;$('jold').textContent='Додати сюди старі заробітки: '+money(old);jdraw();$('jdlg').showModal();$('jsum').focus()};
+// Earnings from before this account existed were saved as money on the card. They move here, and the card keeps the sum it shows.
+const oldPay=()=>entries().filter(([,r])=>valid(r)&&r.k==='Заробіток'&&r.c>0&&!r.p&&!r.w&&r.t<Date.UTC(2026,11,30,11,30));
+$('jold').onclick=()=>{const a=oldPay(),sum=a.reduce((n,[,r])=>n+r.c,0);if(!sum)return;
+  const o=store.all(),d=a.map(([,r])=>r.d).sort()[0],fix='m/'+d.slice(0,7)+'/r/oldpay'+Date.now().toString(36);
+  for(const[p]of a)if(o[p])o[p]={...o[p],p:'job'};
+  o[fix]={k:FIX,c:0,pc:sum,ph:0,n:'старі заробітки',d,t:1};
+  try{store.write(o)}catch{return jbad('Не вдалося зберегти: на телефоні бракує місця')}
+  $('jdlg').close();toast('Додано заробітків '+money(sum),()=>{const o=store.all();for(const[p]of a)if(o[p]){o[p]={...o[p]};delete o[p].p}delete o[fix];store.write(o)},'Скасувати')};
 $('jsum').oninput=jdraw;$('jcancel').onclick=()=>$('jdlg').close();
 $('jdlg').querySelector('form').onsubmit=e=>{e.preventDefault();$('jsum').blur()};
 for(const b of $('jto').children){b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{jto=b.value;jdraw()}}
