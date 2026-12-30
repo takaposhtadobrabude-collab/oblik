@@ -31,7 +31,9 @@ input{width:100%;background:var(--field);padding:0 14px}
 #left{font-size:clamp(36px,11vw,52px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 #sums{padding-top:18px}#bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-bottom:10px}#bar.has{background:var(--inb)}#bar i{display:block;height:100%;background:var(--outb)}
 #out{color:var(--out)}#inc{color:var(--in)}
-#top #accts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}#top #job{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}#job .jh{grid-column:1/-1}#job small{display:block;font-size:14px;font-weight:400}#accts b,#job span b{display:block;font-size:20px;overflow-wrap:anywhere}#top #pots{display:block}#top #pots,#top #job{margin-top:8px}
+#top #accts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}#top #job{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}#job .jh{grid-column:1/-1}#top #jbox{margin-top:8px;background:#ffffff1f;border-radius:12px}#top #jbox button{background:none;margin:0}
+#top #jtab{display:flex;justify-content:space-between;align-items:center;width:100%;height:auto;min-height:44px;padding:8px 14px;font-size:15px;text-align:left;border-top:1px solid #ffffff2e;border-radius:0 0 12px 12px}
+#jlist{padding:0 14px 12px;font-size:15px}#jlist div{display:flex;justify-content:space-between;gap:12px}#jlist .g{font-weight:600;margin-top:8px}#jlist .i{color:#ffffffc7;font-size:14px;padding-left:26px}#jlist b,#jlist span:last-child{flex:none}#accts b,#job span b{display:block;font-size:20px;overflow-wrap:anywhere}#top #pots{display:block}#top #pots,#top #job{margin-top:8px}
 #top #accts,#top #pots,#top #job{width:100%;height:auto;padding:10px 14px;background:#ffffff1f;font-size:16px;line-height:1.4;text-align:left}
 #fromp{color:var(--gray);font-size:14px}
 .two{display:flex;justify-content:space-between;gap:16px}.two div:last-child{text-align:right}.two b{display:block;font-size:20px}
@@ -40,7 +42,8 @@ input{width:100%;background:var(--field);padding:0 14px}
 <nav><h1>Облік грошей</h1><div><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></div></nav>
 <p id="lname">Залишок</p><p id="left">0 ₴</p>
 <button id="accts" type="button" aria-label="Картка й готівка"><span>💳 Картка<b id="acard"></b></span><span>💵 Готівка<b id="acash"></b></span></button>
-<button id="job" type="button"><span class="jh">💼 На роботі</span><span>Заробив<b id="jin"></b></span><span>Забрав<b id="jout"></b></span><span class="jh" id="jrest"></span></button>
+<div id="jbox"><button id="job" type="button"><span class="jh">💼 На роботі</span><span>Заробив<b id="jin"></b></span><span>Забрав<b id="jout"></b></span><span class="jh" id="jrest"></span></button>
+<button id="jtab" type="button" aria-expanded="false" aria-controls="jlist" hidden></button><div id="jlist" hidden></div></div>
 <button id="pots" type="button"></button>
 </div></header>
 <div id="sums" class="in">
@@ -194,15 +197,24 @@ const totals=upto=>{
 
 // Work since the last time everything was taken: earned − taken − costs = left. A correction counts as earned.
 // Taken is only what was recorded as taken.
-const work=upto=>{const w={earned:0,taken:0,costs:0,left:0},a=[];
+const work=upto=>{const w={earned:0,taken:0,costs:0,left:0,items:[]},a=[];
   for(const[p,r]of entries())if(p.slice(2,9)<=upto&&valid(r)&&(isMove(r)?r.pj:!r.w&&r.p==='job'))a.push(r);
   a.sort((x,y)=>x.d.localeCompare(y.d)||(x.t||0)-(y.t||0));
   let done=false;
-  for(const r of a){if(done)w.earned=w.taken=w.costs=0;
-    if(r.k===TAKE)w.taken-=r.pj;else if(isMove(r))w.earned+=r.pj;else if(r.c>0)w.earned+=r.c;else w.costs-=r.c;
+  for(const r of a){if(done){w.earned=w.taken=w.costs=0;w.items=[]}
+    if(r.k===TAKE)w.taken-=r.pj;else if(isMove(r))w.earned+=r.pj;else if(r.c>0)w.earned+=r.c;else{w.costs-=r.c;w.items.push(r)}
     w.left=w.earned-w.taken-w.costs;done=r.k===TAKE&&!w.left}
   return w};
 const restText=n=>n<0?'Забрав наперед: '+money(-n):'Залишилось: '+money(n);
+
+// The tab under the work sums: every cost taken out of the earnings, by kind, with its dates
+let jopen=false;
+const jcosts=w=>{$('jtab').hidden=!w.costs;$('jlist').hidden=!w.costs||!jopen;$('jtab').setAttribute('aria-expanded',jopen);
+  $('jtab').replaceChildren(el('span','','Витрати на роботі: '+money(w.costs)),el('span','',jopen?'▴':'▾'));
+  const g=new Map();for(const r of w.items){const n=r.k===LUNCH?'🍱\u00a0Обіди':r.k==='Заробіток'?'📉\u00a0Інші витрати':pic(label(r)||'Інше');(g.get(n)||g.set(n,[]).get(n)).push(r)}
+  const row=(c,a,b)=>{const d=el('div',c);d.append(el('span','',a),el('span','',b));return d};
+  $('jlist').replaceChildren(...[...g].map(([n,a])=>[n,a,a.reduce((t,r)=>t-r.c,0)]).sort((x,y)=>y[2]-x[2]).flatMap(([n,a,t])=>[row('g',n,money(t)),...a.reverse().map(r=>row('i',new Date(r.d+'T00:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long'})+(r.n?', '+r.n:''),money(-r.c)))]))};
+$('jtab').onclick=()=>{jopen=!jopen;draw()};
 
 function draw(){
   const all=rows(),now=today().slice(0,7),tot=totals(month);let i=0,o=0,f=0,y=0;for(const r of all)if(!quiet(r)){r.c>0?i+=r.c:o-=r.c;if(r.w)r.c<0?f-=r.c:y+=r.c}
@@ -212,7 +224,7 @@ function draw(){
   $('fromp').hidden=!f&&!y;$('fromp').textContent=[f?'Із накопичень витрачено '+money(f):'',y?'У накопичення прийшло '+money(y):''].filter(Boolean).join(' · ');
   $('pots').textContent='🏦 Накопичення: '+(CURS.filter(w=>tot.pots[w]).map(w=>FLAG[w]+'\u00a0'+money(tot.pots[w],w)).join(' · ')||'0\u00a0₴');
   $('mon').textContent=sayMonth(month);$('next').disabled=month>=today().slice(0,7);
-  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);const wk=work(month);$('jin').textContent=money(wk.earned);$('jout').textContent=money(wk.taken);$('jrest').textContent=restText(tot.job);if(wk.costs)$('jrest').append(el('small','','обіди, податок, витрати '+money(wk.costs)));$('inc').textContent=money(i);$('out').textContent=money(o);
+  $('left').textContent=money(tot.card+tot.cash);$('acard').textContent=money(tot.card);$('acash').textContent=money(tot.cash);const wk=work(month);$('jin').textContent=money(wk.earned);$('jout').textContent=money(wk.taken);$('jrest').textContent=restText(tot.job);jcosts(wk);$('inc').textContent=money(i);$('out').textContent=money(o);
   $('bar').className=i||o?'has':'';$('bar').firstElementChild.style.width=(o?i?Math.min(100,o/i*100):100:0)+'%';
   const g=new Map();for(const r of all)if(r.c<0&&!quiet(r)){const n=label(r)||'Інше',k=n.toLowerCase(),x=g.get(k)||{n,s:0};x.s-=r.c;g.set(k,x)}
   const tops=[...g.values()].sort((a,b)=>b.s-a.s).slice(0,5);$('topsec').hidden=tops.length<2;
