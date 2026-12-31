@@ -23,7 +23,7 @@ nav{display:flex;align-items:center;justify-content:space-between}
 h1{font-size:17px;white-space:nowrap}nav div{display:flex;align-items:center}
 nav button{background:none;width:44px;padding:0;font-size:24px}nav button:disabled{opacity:.3}
 #mon{min-width:7.4em;text-align:center;font-weight:600}
-#lab{margin-top:14px;color:#f0d5e0}#sum{font-size:clamp(36px,11vw,50px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}#cnt{color:#f0d5e0}
+#lab{margin-top:14px;color:#f0d5e0}#sum{font-size:clamp(36px,11vw,50px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}#cnt,#now{color:#f0d5e0;font-size:15px}#now{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}#now b{color:#fff;font-weight:600;white-space:nowrap}
 main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .go{display:block;width:100%;height:60px;font-size:18px;background:#8c2450;color:#fff}
 #new{margin-top:-30px;box-shadow:0 6px 18px #2a142040}
@@ -51,10 +51,13 @@ label input:not([type=checkbox]){display:block;width:100%;margin-top:4px;padding
 .err{color:var(--err)}.sub{background:var(--field)}.hint{font-size:14px;color:var(--gray)}
 #toast{position:fixed;inset:auto 16px calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 6px 6px 16px;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 #toast button{background:var(--paper);color:var(--ink)}
+#dlg{padding:6px 14px 12px}#dlg form{gap:8px}#dlg .dh h2{font-size:18px}#dlg .dh button{min-height:40px}
+#dlg .day{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px}#dlg .day input{margin:0;height:44px}#dlg .two input{height:48px;margin-top:2px}
+#dlg #calc{padding:0 2px}#dlg .chk{min-height:40px}#acts{display:flex;gap:10px}#acts .go{flex:1;height:50px}#acts #del{height:50px}
 </style></head><body>
 <header><div class="in">
 <nav><h1>Мої зміни</h1><div><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></div></nav>
-<p id="lab"></p><p id="sum"></p><p id="cnt"></p>
+<p id="lab"></p><p id="sum"></p><p id="now"><span>Виручка <b id="nrev"></b></span><span>Чай <b id="ntip"></b></span></p><p id="cnt"></p>
 </div></header>
 <main class="in">
 <button id="new" class="go">Записати зміну</button>
@@ -71,13 +74,13 @@ label input:not([type=checkbox]){display:block;width:100%;margin-top:4px;padding
 <div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form autocomplete="off" novalidate>
 <div class="dh"><h2 id="dt"></h2><button type="button" id="x" aria-label="Закрити">×</button></div>
-<label>Дата<input id="fday" type="date"></label><p id="dup" class="hint" hidden>На цю дату вже є зміна. Ця запишеться окремо.</p>
-<label>Виручка, ₴<input id="frev" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="next"></label>
-<label>Чайові, ₴<input id="ftip" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="done"></label>
+<label class="day">Дата<input id="fday" type="date"></label><p id="dup" class="hint" hidden>На цю дату вже є зміна. Ця запишеться окремо.</p>
+<div class="two"><label>Виручка, ₴<input id="frev" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="next"></label>
+<label>Чайові, ₴<input id="ftip" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="done"></label></div>
 <div id="calc" aria-live="polite"><span id="how"></span><b id="res"></b></div>
 <label class="chk"><input id="flast" type="checkbox"><span id="flab"></span></label>
 <p id="err" class="err" role="alert" hidden></p>
-<button class="go" type="submit">Зберегти</button><button type="button" id="del" class="sub err">Видалити зміну</button>
+<div id="acts"><button type="button" id="del" class="sub err">Видалити</button><button class="go" type="submit">Зберегти</button></div>
 </form></dialog>
 <dialog id="cdlg" aria-labelledby="cq"><form method="dialog"><h2 id="cq" style="font-size:20px"></h2><p class="hint">Порахую загальну виручку, чай і твою суму за місяць. Місяць можна буде відкрити знову.</p><button class="go" value="yes">Так, підбити підсумок</button><button class="sub" value="no">Ще ні</button></form></dialog>
 <script>
@@ -107,7 +110,7 @@ function draw(){
   const o=read(),a=list(o,month),r=a.reduce((n,s)=>n+s.r,0),t=a.reduce((n,s)=>n+s.t,0),all=pct(r)+t,shut=!!o.closed[month]&&a.length>0;
   $('mon').textContent=mname(month)+' '+month.slice(0,4);$('next').disabled=month>=today().slice(0,7);
   $('lab').textContent=shut?'Місяць закрито, твоя сума':'Уже зароблено за '+mname(month);$('sum').textContent=uah(all);$('cnt').textContent=a.length?plural(a.length):'Змін ще немає';
-  $('bill').hidden=!shut;$('bt').textContent='Підсумок за '+mname(month);$('bn').textContent=plural(a.length);
+  $('nrev').textContent=uah(r);$('ntip').textContent=uah(t);$('bill').hidden=!shut;$('bt').textContent='Підсумок за '+mname(month);$('bn').textContent=plural(a.length);
   $('brev').textContent=uah(r);$('bpct').textContent=uah(pct(r));$('btip').textContent=uah(t);$('btot').textContent=uah(all);
   $('empty').hidden=!!a.length;$('empty').textContent='Після зміни натисни «Записати зміну», і вона зʼявиться тут.'.replace('ʼ','\u2019');$('tab').hidden=!a.length;
   $('close').hidden=!a.length;$('close').textContent=shut?'Відкрити місяць знову':'Це була остання зміна місяця';
