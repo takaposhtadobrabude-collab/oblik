@@ -66,12 +66,13 @@ nav{margin-top:12px;background:#ffffff70;border-radius:14px}nav button{color:var
 td{height:62px}td button{display:grid;place-content:center;text-align:center;width:46px;min-height:46px;border-radius:14px;background:var(--field);font-size:17px;font-weight:800;line-height:1.1}td button small{font-size:12px}
 #empty{text-align:center;padding:22px 8px 24px}#empty span{display:block;font-size:44px;line-height:1.3}#empty b{color:var(--ink);font-size:18px}
 .wide,.two button{border-radius:16px}.wide{box-shadow:var(--shade)}dialog{border-radius:24px}label input:not([type=checkbox]){border-radius:14px}#toast{border-radius:18px}#toast button{border-radius:13px}
+#now .avg{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 10px}
 </style></head><body>
 <header><div class="in">
 <div class="top"><h1>🍽️ Мої зміни</h1><span id="cnt"></span></div>
 <nav aria-label="Місяць"><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></nav>
 <p id="lab"></p><p id="sum"></p>
-<div id="now"><p><span>🧾 Виручка</span><b id="nrev"></b></p><p><span>💰 Чай</span><b id="ntip"></b></p></div>
+<div id="now"><p><span>🧾 Виручка</span><b id="nrev"></b></p><p><span>💰 Чай</span><b id="ntip"></b></p><p class="avg"><span>📊 Середня виручка за зміну</span><b id="navg"></b></p></div>
 </div></header>
 <main class="in">
 <button id="new" class="go">✍️ Записати зміну</button>
@@ -125,7 +126,7 @@ function draw(){
   const o=read(),a=list(o,month),r=a.reduce((n,s)=>n+s.r,0),t=a.reduce((n,s)=>n+s.t,0),all=pct(r)+t,shut=!!o.closed[month]&&a.length>0;
   $('mon').textContent=cap(mname(month))+' '+month.slice(0,4);$('next').disabled=month>=today().slice(0,7);
   $('lab').textContent=shut?'🎉 Місяць закрито, твоя сума':'Уже зароблено за '+mname(month);$('sum').textContent=uah(all);$('cnt').textContent=a.length?plural(a.length):'Змін ще немає';
-  $('nrev').textContent=uah(r);$('ntip').textContent=uah(t);$('bill').hidden=!shut;$('bt').textContent='🎉 Підсумок за '+mname(month);$('bn').textContent=plural(a.length);
+  $('nrev').textContent=uah(r);$('ntip').textContent=uah(t);$('navg').textContent=uah(a.length?Math.round(r/a.length/100)*100:0);$('bill').hidden=!shut;$('bt').textContent='🎉 Підсумок за '+mname(month);$('bn').textContent=plural(a.length);
   $('brev').textContent=uah(r);$('bpct').textContent=uah(pct(r));$('btip').textContent=uah(t);$('btot').textContent=uah(all);
   $('empty').hidden=!!a.length;$('tab').hidden=!a.length;
   $('close').hidden=!a.length;$('close').textContent=shut?'🔓 Відкрити місяць знову':'🏁 Це була остання зміна місяця';
