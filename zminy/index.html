@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Мої зміни</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5a1836">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Мої зміни">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f4eff2;--paper:#fff;--ink:#2a1420;--gray:#6f5964;--line:#e2d5dc;--field:#f4eff2;--accent:#8c2450;--err:#b3261e;--wine:#5a1836}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170d12;--paper:#261820;--ink:#f6ecf1;--gray:#bda6b1;--line:#43303a;--field:#35242d;--accent:#f09abb;--err:#ff9d94;--wine:#4a132c}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+.in{max-width:560px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px}
+button{cursor:pointer;background:var(--paper);padding:0 16px;font-weight:600;touch-action:manipulation}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+header{background:var(--wine);color:#fff;padding-block:calc(14px + env(safe-area-inset-top)) 64px}
+nav{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:17px;white-space:nowrap}nav div{display:flex;align-items:center}
+nav button{background:none;width:44px;padding:0;font-size:24px}nav button:disabled{opacity:.3}
+#mon{min-width:7.4em;text-align:center;font-weight:600}
+#lab{margin-top:14px;color:#f0d5e0}#sum{font-size:clamp(36px,11vw,50px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}#cnt{color:#f0d5e0}
+main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.go{display:block;width:100%;height:60px;font-size:18px;background:#8c2450;color:#fff}
+#new{margin-top:-30px;box-shadow:0 6px 18px #2a142040}
+#bill{margin-top:24px;background:var(--paper);padding:22px 18px 34px;border-radius:12px 12px 0 0;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+#bill h2{font-size:20px;text-align:center}#bill>p{text-align:center;color:var(--gray)}
+.l{display:flex;align-items:baseline;gap:8px;margin-top:12px}.l::before{content:"";order:1;flex:1;min-width:12px;border-bottom:2px dotted var(--gray);opacity:.5}.l b{order:2;flex:none}
+.tot{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line);font-size:20px;font-weight:800}
+.card{margin-top:24px;background:var(--paper);border-radius:12px;padding:6px 14px 10px}
+table{width:100%;border-collapse:collapse}th{font-size:14px;font-weight:400;color:var(--gray);padding:8px 0;text-align:right}
+td{border-top:1px solid var(--line);text-align:right;padding:0 0 0 8px;font-size:15px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}td:last-child{font-weight:800;color:var(--accent)}
+tbody tr{cursor:pointer}td button{background:none;padding:0;border-radius:4px;min-height:50px;text-align:left;line-height:1.2}td small{display:block;font-weight:400;font-size:13px;color:var(--gray)}
+#empty{padding:14px 0;color:var(--gray)}
+.wide{width:100%;margin-top:14px;min-height:52px}
+.copy{margin-top:36px}.copy h2{font-size:17px}.copy p{color:var(--gray);margin:4px 0 12px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{padding:0 8px;line-height:1.2}
+dialog{border:0;border-radius:18px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 24px));padding:14px 16px 16px;margin-top:max(10px,env(safe-area-inset-top));max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:#170d12b3}
+form{display:grid;gap:10px}.dh{display:flex;justify-content:space-between;align-items:center}.dh h2{font-size:20px}.dh button{width:44px;padding:0;background:none;font-size:26px}
+label{color:var(--gray);font-size:14px}
+label input:not([type=checkbox]){display:block;width:100%;margin-top:4px;padding:0 14px;height:50px;background:var(--field);color:var(--ink);font-size:20px;font-weight:600;-webkit-appearance:none;appearance:none;text-align:left}
+#fday{font-size:17px!important}#fday::-webkit-date-and-time-value{text-align:left}
+#calc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 2px}#calc b{font-size:22px;font-weight:800;color:var(--accent)}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--ink);font-size:16px}.chk input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:#8c2450}
+.err{color:var(--err)}.sub{background:var(--field)}.hint{font-size:14px;color:var(--gray)}
+#toast{position:fixed;inset:auto 16px calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;background:var(--ink);color:var(--paper);border-radius:14px;padding:6px 6px 6px 16px;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast button{background:var(--paper);color:var(--ink)}
+</style></head><body>
+<header><div class="in">
+<nav><h1>Мої зміни</h1><div><button id="prev" aria-label="Попередній місяць">‹</button><span id="mon" aria-live="polite"></span><button id="next" aria-label="Наступний місяць">›</button></div></nav>
+<p id="lab"></p><p id="sum"></p><p id="cnt"></p>
+</div></header>
+<main class="in">
+<button id="new" class="go">Записати зміну</button>
+<section id="bill" tabindex="-1" hidden><h2 id="bt"></h2><p id="bn"></p>
+<div class="l"><span>Загальна виручка</span><b id="brev"></b></div>
+<div class="l"><span>7% від виручки</span><b id="bpct"></b></div>
+<div class="l"><span>Загальний чай</span><b id="btip"></b></div>
+<div class="l tot"><span>7% + чай</span><b id="btot"></b></div></section>
+<div class="card"><p id="empty"></p><table id="tab"><thead><tr><th scope="col">Дата</th><th scope="col">Виручка</th><th scope="col">Чай</th><th scope="col">7% + чай</th></tr></thead><tbody id="rows"></tbody></table></div>
+<button id="close" class="wide"></button>
+<section class="copy"><h2>Копія записів</h2><p>Записи є лише на цьому телефоні. Раз на місяць зберігай копію у «Файли».</p>
+<div class="two"><button id="save">Зберегти копію</button><button id="load">Відновити з копії</button></div><input id="file" type="file" accept=".json,application/json" hidden></section>
+</main>
+<div id="toast" role="status" hidden><span></span><button id="undo">Повернути</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form autocomplete="off" novalidate>
+<div class="dh"><h2 id="dt"></h2><button type="button" id="x" aria-label="Закрити">×</button></div>
+<label>Дата<input id="fday" type="date"></label><p id="dup" class="hint" hidden>На цю дату вже є зміна. Ця запишеться окремо.</p>
+<label>Виручка, ₴<input id="frev" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="next"></label>
+<label>Чайові, ₴<input id="ftip" inputmode="decimal" maxlength="14" placeholder="0" enterkeyhint="done"></label>
+<div id="calc" aria-live="polite"><span id="how"></span><b id="res"></b></div>
+<label class="chk"><input id="flast" type="checkbox"><span id="flab"></span></label>
+<p id="err" class="err" role="alert" hidden></p>
+<button class="go" type="submit">Зберегти</button><button type="button" id="del" class="sub err">Видалити зміну</button>
+</form></dialog>
+<dialog id="cdlg" aria-labelledby="cq"><form method="dialog"><h2 id="cq" style="font-size:20px"></h2><p class="hint">Порахую загальну виручку, чай і твою суму за місяць. Місяць можна буде відкрити знову.</p><button class="go" value="yes">Так, підбити підсумок</button><button class="sub" value="no">Ще ні</button></form></dialog>
+<script>
+{
+// This browser only: {shifts: {id: {d: "2026-12-31", r: revenue, t: tips, at: ms}}, closed: {"2026-12": true}}; money in kopecks
+const KEY='zminy-data',PCT=7,$=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+// A shift written down after midnight belongs to the evening before
+const shiftDay=()=>{const d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);return iso(d)};
+const read=()=>{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return{shifts:o.shifts||{},closed:o.closed||{}}};
+const write=o=>localStorage.setItem(KEY,JSON.stringify(o));
+const pct=r=>Math.round(r*PCT/100);
+const money=c=>String(Math.floor(c/100)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+(c%100?','+pad(c%100):'');
+const uah=c=>money(c)+'\u00a0₴';
+// "1 234,56" -> 123456; empty -> 0; not a sum -> null
+const cents=s=>{s=s.replace(/[\s\u00a0₴]/g,'');if(!s)return 0;const m=/^(\d{1,8})(?:[.,](\d{0,2}))?$/.exec(s);return m?+m[1]*100+ +(m[2]||'').padEnd(2,'0'):null};
+const date=(d,o)=>new Date(d+'T00:00').toLocaleDateString('uk-UA',o);
+const mname=m=>date(m+'-01',{month:'long'}),IN=['січні','лютому','березні','квітні','травні','червні','липні','серпні','вересні','жовтні','листопаді','грудні'],inMonth=m=>IN[+m.slice(5,7)-1];
+const plural=n=>n+' '+(n%10===1&&n%100!==11?'зміна':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'зміни':'змін');
+const real=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&iso(new Date(d+'T00:00'))===d;
+const good=s=>s&&real(s.d)&&[s.r,s.t].every(n=>Number.isSafeInteger(n)&&n>=0);
+let month=shiftDay().slice(0,7),editing=null,before=null,timer=0;
+const list=(o,m)=>Object.entries(o.shifts).map(([id,s])=>({id,...s})).filter(s=>good(s)&&s.d.startsWith(m)).sort((a,b)=>b.d.localeCompare(a.d)||(b.at||0)-(a.at||0));
+
+function draw(){
+  const o=read(),a=list(o,month),r=a.reduce((n,s)=>n+s.r,0),t=a.reduce((n,s)=>n+s.t,0),all=pct(r)+t,shut=!!o.closed[month]&&a.length>0;
+  $('mon').textContent=mname(month)+' '+month.slice(0,4);$('next').disabled=month>=today().slice(0,7);
+  $('lab').textContent=shut?'Місяць закрито, твоя сума':'Уже зароблено за '+mname(month);$('sum').textContent=uah(all);$('cnt').textContent=a.length?plural(a.length):'Змін ще немає';
+  $('bill').hidden=!shut;$('bt').textContent='Підсумок за '+mname(month);$('bn').textContent=plural(a.length);
+  $('brev').textContent=uah(r);$('bpct').textContent=uah(pct(r));$('btip').textContent=uah(t);$('btot').textContent=uah(all);
+  $('empty').hidden=!!a.length;$('empty').textContent='Після зміни натисни «Записати зміну», і вона зʼявиться тут.'.replace('ʼ','\u2019');$('tab').hidden=!a.length;
+  $('close').hidden=!a.length;$('close').textContent=shut?'Відкрити місяць знову':'Це була остання зміна місяця';
+  $('rows').replaceChildren(...a.map(s=>{const tr=document.createElement('tr'),b=document.createElement('button'),w=document.createElement('small');
+    b.type='button';b.textContent=date(s.d,{day:'numeric'})+' '+date(s.d,{day:'numeric',month:'short'}).replace(/^\d+\s*/,'');b.setAttribute('aria-label','Змінити зміну за '+date(s.d,{day:'numeric',month:'long'}));
+    w.textContent=date(s.d,{weekday:'short'});b.append(w);
+    const c=x=>{const e=document.createElement('td');e.append(x);return e};tr.append(c(b),c(money(s.r)),c(money(s.t)),c(money(pct(s.r)+s.t)));tr.onclick=()=>form(s);return tr}));
+}
+function form(s){editing=s||null;$('dt').textContent=s?'Змінити зміну':'Нова зміна';$('fday').max=today();$('fday').value=s?s.d:shiftDay();
+  const f=c=>String(c/100).replace('.',',');$('frev').value=s?f(s.r):'';$('ftip').value=s?f(s.t):'';$('del').hidden=!s;$('err').hidden=true;
+  $('flast').checked=!!(s&&read().closed[s.d.slice(0,7)]);calc();$('dlg').showModal();if(!s)$('frev').focus()}
+function calc(){const r=cents($('frev').value)||0,t=cents($('ftip').value)||0,d=$('fday').value;
+  $('how').textContent='7% ('+money(pct(r))+') + чай';$('res').textContent=uah(pct(r)+t);
+  $('dup').hidden=!Object.entries(read().shifts).some(([id,s])=>s.d===d&&id!==editing?.id);
+  $('flab').textContent='Остання зміна'+(real(d)?' у '+inMonth(d):' місяця')}
+$('dlg').querySelector('form').oninput=calc;
+$('fday').onchange=()=>{const m=$('fday').value.slice(0,7);$('flast').checked=!!read().closed[m];calc()};
+$('frev').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ftip').focus()}};
+const fail=(s,i)=>{$('err').textContent=s;$('err').hidden=false;i?.focus()};
+const showBill=()=>{$('bill').focus({preventScroll:true});$('bill').scrollIntoView({block:'center'})};
+// Saves and remembers the state before, for «Повернути»
+function change(f,text){const old=localStorage.getItem(KEY),o=read();f(o);write(o);draw();clearTimeout(timer);before=old;$('undo').hidden=false;$('toast').hidden=false;$('toast').firstElementChild.textContent=text;timer=setTimeout(()=>$('toast').hidden=true,7000)}
+const say=t=>{clearTimeout(timer);$('undo').hidden=true;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;timer=setTimeout(()=>$('toast').hidden=true,6000)};
+$('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const d=$('fday').value,r=cents($('frev').value),t=cents($('ftip').value);
+  if(!real(d))return fail('Вибери дату.',$('fday'));if(d>today())return fail('Ця дата ще не настала.',$('fday'));
+  if(r===null||!$('frev').value.trim())return fail('Впиши виручку числом, наприклад 12500.',$('frev'));if(t===null)return fail('Впиши чайові числом, наприклад 850.',$('ftip'));
+  const m=d.slice(0,7),last=$('flast').checked,prev=month,was=!!read().closed[m];month=m;
+  try{change(o=>{const id=editing?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.shifts[id]={d,r,t,at:editing?.at||Date.now()};if(last)o.closed[m]=true;else delete o.closed[m];
+    const om=editing?.d.slice(0,7);if(om&&!list(o,om).length)delete o.closed[om]},last&&!was?'Місяць закрито':'Зміну збережено')}
+  catch{month=prev;return fail('Не вдалося зберегти: на телефоні бракує місця або вимкнено збереження даних.')}
+  $('dlg').close();if(last&&!was)showBill()};
+$('del').onclick=()=>{const s=editing,m=s.d.slice(0,7);change(o=>{delete o.shifts[s.id];if(!list(o,m).length)delete o.closed[m]},'Зміну видалено');$('dlg').close()};
+$('undo').onclick=()=>{before===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,before);$('toast').hidden=true;draw()};
+$('new').onclick=()=>form();$('x').onclick=()=>$('dlg').close();
+$('close').onclick=()=>{if(read().closed[month])return change(o=>delete o.closed[month],'Місяць знову відкрито');$('cq').textContent='Це була остання зміна у '+inMonth(month)+'?';$('cdlg').returnValue='';$('cdlg').showModal()};
+$('cdlg').onclose=()=>{if($('cdlg').returnValue==='yes'){change(o=>o.closed[month]=true,'Місяць закрито');showBill()}};
+const go=n=>{const d=new Date(+month.slice(0,4),+month.slice(5)-1+n,1);month=iso(d).slice(0,7);draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('save').onclick=async()=>{const f=new File([JSON.stringify({app:'zminy',...read()})],'zminy-'+today()+'.json',{type:'application/json'});
+  if(/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='zminy')throw 0;const a=Object.entries(j.shifts||{}).filter(([,s])=>good(s));
+  change(o=>{for(const[id,s]of a)o.shifts[id]={d:s.d,r:s.r,t:s.t,at:+s.at||0};for(const m in j.closed||{})if(/^\d{4}-\d\d$/.test(m)&&j.closed[m]===true)o.closed[m]=true},'Відновлено: '+plural(a.length))}catch{say('Це не копія записів з цієї програми.')}$('file').value=''};
+addEventListener('storage',draw);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+draw();navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
